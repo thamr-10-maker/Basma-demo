@@ -1,7 +1,7 @@
 /* نظام بسمة · core: the saved state, dates, points, small UI pieces shared by the student's side and the control panel */
-const KEY = 'basma-demo-v3';
+const KEY = 'basma-demo-v4';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const ar = n => Number(n).toLocaleString('ar-EG', { maximumFractionDigits: 1 });
+const ar = n => Number(n).toLocaleString('en-US', { maximumFractionDigits: 1 });   // western digits, as on her store
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Math.random().toString(36).slice(2, 9);
 const SUBJ = () => S.subjects, subj = id => SUBJ().find(x => x.id === id) || { name: 'عام', color: '#6B7090', secs: [] };
@@ -16,19 +16,19 @@ const DAYN = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربع�
 const MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 const fday = s => { const d = new Date(s + 'T12:00:00'); return `${DAYN[d.getDay()]} ${ar(d.getDate())} ${MON[d.getMonth()]}`; };
 const fshort = s => { const d = new Date(s + 'T12:00:00'); return `${ar(d.getDate())} ${MON[d.getMonth()]}`; };
-const ftime = ts => { const d = new Date(ts), h = d.getHours(), m = String(d.getMinutes()).padStart(2, '0'); return `${ar(h % 12 || 12)}:${m.replace(/\d/g, x => '٠١٢٣٤٥٦٧٨٩'[x])} ${h < 12 ? 'ص' : 'م'}`; };
+const ftime = ts => { const d = new Date(ts), h = d.getHours(), m = String(d.getMinutes()).padStart(2, '0'); return `${ar(h % 12 || 12)}:${m.replace(/\d/g, x => '0123456789'[x])} ${h < 12 ? 'ص' : 'م'}`; };
 const ago = ts => { const m = Math.round((Date.now() - ts) / 6e4); if (m < 1) return 'الآن'; if (m < 60) return `قبل ${ar(m)} د`; const h = Math.round(m / 60); if (h < 24) return `قبل ${ar(h)} س`; const d = Math.round(h / 24); return d === 1 ? 'أمس' : `قبل ${ar(d)} أيام`; };
 const when = ts => { const d = iso(new Date(ts)), t = TODAY(); return (d === t ? 'اليوم' : d === addDays(t, 1) ? 'بكرة' : d === addDays(t, -1) ? 'أمس' : fday(d)) + ' ، ' + ftime(ts); };
 const hrs = h => { const H = Math.floor(h), M = Math.round((h - H) * 60); return H && M ? `${ar(H)} س ${ar(M)} د` : H ? `${ar(H)} ${H === 1 ? 'ساعة' : H === 2 ? 'ساعتين' : H <= 10 ? 'ساعات' : 'ساعة'}` : `${ar(M)} دقيقة`; };
 
 /* ---- the saved state ---- */
 const FRESH = () => ({
-  v: 3, role: null, cart: [], orders: [], products: JSON.parse(JSON.stringify(PRODUCTS0)), theme: 'light', me: null, tasks: [], logs: {}, notif: [], threads: [], sessions: [], groups: [], over: {}, attended: {},
+  v: 4, role: null, cart: [], orders: [], products: JSON.parse(JSON.stringify(PRODUCTS0)), theme: 'dark', me: null, tasks: [], logs: {}, notif: [], threads: [], sessions: [], groups: [], over: {}, attended: {},
   settings: { code: 'BASMA2026', quota: 2, push: false },
   subjects: JSON.parse(JSON.stringify(SEED.SUBJECTS)),
 });
 let S;
-function load() { try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; } if (!S || S.v !== 3) { S = FRESH(); seedWorld(); } }
+function load() { try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; } if (!S || S.v !== 4) { S = FRESH(); seedWorld(); } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 const FAKES = SEED.students();
 const fakes = () => FAKES.filter(f => !(S.over[f.id] && S.over[f.id].deleted));
@@ -45,8 +45,8 @@ function seedWorld() {
   S.threads = [
     { id: 'th-ann1', kind: 'ann', title: 'أهلًا بكم في نظام بسمة', to: 'all', canReply: false, at: now - 26 * 36e5, unread: true,
       items: [{ who: 'basma', at: now - 26 * 36e5, text: 'حيّاكم الله 🌿 من اليوم خطتكم وإنجازكم ومتابعتي لكم كلها هنا. سجّلوا إنجازكم كل يوم، ولو شي بسيط. الاستمرار أهم من الكثرة.' }] },
-    { id: 'th-ch1', kind: 'task', title: 'تحدي الأسبوع: ٥ أيام متتالية', to: 'all', canReply: false, at: now - 5 * 36e5, unread: true,
-      items: [{ who: 'basma', at: now - 5 * 36e5, text: 'تحدي هذا الأسبوع: ذاكر ٥ أيام ورا بعض، ساعتين على الأقل كل يوم. اللي يكمله له ٥٠ نقطة إضافية في المتصدرين.', att: { type: 'link', name: 'جدول المراجعة المقترح', url: '#' } }] },
+    { id: 'th-ch1', kind: 'task', title: 'تحدي الأسبوع: 5 أيام متتالية', to: 'all', canReply: false, at: now - 5 * 36e5, unread: true,
+      items: [{ who: 'basma', at: now - 5 * 36e5, text: 'تحدي هذا الأسبوع: ذاكر 5 أيام ورا بعض، ساعتين على الأقل كل يوم. اللي يكمله له 50 نقطة إضافية في المتصدرين.', att: { type: 'link', name: 'جدول المراجعة المقترح', url: '#' } }] },
   ];
   S.threads.push({ id: 'th-r1', kind: 'dm', title: 'متابعة خطتك', to: [FAKES[3].id], canReply: true, at: now - 40 * 6e4, replyUnread: true,
     items: [{ who: 'basma', at: now - 20 * 36e5, text: 'لاحظت إنك وقفتي يومين. كل شي تمام؟ ارجعي ولو بنص ساعة اليوم.' }, { who: 'st', name: FAKES[3].name, at: now - 40 * 6e4, text: 'كان عندي اختبارات المدرسة 😅 رجعت اليوم وخلصت مهمتين.' }] });
@@ -56,7 +56,7 @@ function seedWorld() {
 /* the ready-made account for a quick look: three weeks of plan and achievement */
 function seedMe() {
   const r = SEED.rng(77), t = TODAY();
-  S.me = { id: 'me', name: 'سارة', phone: '0551234567', color: '#FF5C9A', goal: '٩٥ في التحصيلي', examDate: addDays(t, 74), weekHours: 20, showTop: true, showHours: true, joined: addDays(t, -21), perm: false, demo: true };
+  S.me = { id: 'me', name: 'سارة', phone: '0551234567', color: '#FF5C9A', goal: '95 في التحصيلي', examDate: addDays(t, 74), weekHours: 20, showTop: true, showHours: true, joined: addDays(t, -21), perm: false, demo: true };
   S.tasks = []; S.logs = {};
   const titles = ['حل تمارين', 'مراجعة', 'تلخيص', 'اختبار قصير على', 'مشاهدة شرح'];
   for (let d = -21; d <= 0; d++) {
@@ -70,7 +70,7 @@ function seedMe() {
   for (let d = 1; d <= 3; d++) for (let i = 0; i < 3; i++) { const sb = S.subjects[(d + i) % 4], sec = sb.secs[(d * 3 + i) % sb.secs.length]; S.tasks.push({ id: uid(), title: `${titles[(d + i) % 5]} ${sec}`, subj: sb.id, sec, kind: 'daily', due: addDays(t, d), mins: 60, done: false, from: 'me' }); }
   const we = addDays(weekStart(t), 6);
   S.tasks.push({ id: uid(), title: 'اختبار تجريبي كامل', subj: 'math', sec: '', kind: 'weekly', due: we, mins: 120, done: false, from: 'me' });
-  S.tasks.push({ id: uid(), title: 'تحدي الأسبوع: ٥ أيام متتالية', subj: '', sec: '', kind: 'weekly', due: we, mins: 0, done: false, from: 'basma', challenge: true });
+  S.tasks.push({ id: uid(), title: 'تحدي الأسبوع: 5 أيام متتالية', subj: '', sec: '', kind: 'weekly', due: we, mins: 0, done: false, from: 'basma', challenge: true });
   S.threads.unshift({ id: 'th-dm1', kind: 'dm', title: 'رسالة من بسمة', to: 'me', canReply: true, at: Date.now() - 3 * 36e5, unread: true,
     items: [{ who: 'basma', at: Date.now() - 3 * 36e5, text: 'سارة، شفت إنجازك هذا الأسبوع وما شاء الله مستمرة 👏 ركّزي على الفيزياء شوي، ساعاتها أقل من الباقي.' }] });
   S.notif = [
@@ -88,7 +88,7 @@ const committed = d => (S.logs[d] && S.logs[d].hours > 0) || S.tasks.some(x => x
 function streak() { let d = TODAY(), n = 0; if (!committed(d)) d = addDays(d, -1); while (committed(d)) { n++; d = addDays(d, -1); } return n; }
 function bestStreak() { const ds = [...new Set([...Object.keys(S.logs).filter(d => S.logs[d].hours > 0), ...S.tasks.filter(x => x.done).map(x => x.doneAt)])].sort(); let best = 0, run = 0, prev = null; ds.forEach(d => { run = prev && diffDays(d, prev) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = d; }); return best; }
 /* points: by achievement and commitment, not hours alone (capped at 6 a day) */
-const RULES = [['كل مهمة تنجزها', 10], ['يوم كامل (كل مهام اليوم)', 20], ['كل ساعة مذاكرة (حتى ٦ في اليوم)', 5], ['كل يوم التزام', 5], ['حضور جلسة «ادرس معنا»', 15]];
+const RULES = [['كل مهمة تنجزها', 10], ['يوم كامل (كل مهام اليوم)', 20], ['كل ساعة مذاكرة (حتى 6 في اليوم)', 5], ['كل يوم التزام', 5], ['حضور جلسة «ادرس معنا»', 15]];
 function dayPoints(d) { const a = dayTasks(d), done = S.tasks.filter(x => x.done && x.doneAt === d).length, h = (S.logs[d] && S.logs[d].hours) || 0;
   return done * 10 + (a.length && a.every(x => x.done) ? 20 : 0) + Math.round(Math.min(6, h) * 5) + (committed(d) ? 5 : 0) + (S.attended[d] || 0) * 15; }
 function span(n) { const t = TODAY(), out = { days: 0, tasks: 0, hours: 0, pts: 0 }; for (let i = 0; i < n; i++) { const d = addDays(t, -i); if (committed(d)) out.days++; out.tasks += S.tasks.filter(x => x.done && x.doneAt === d).length; out.hours += (S.logs[d] && S.logs[d].hours) || 0; out.pts += dayPoints(d); } return out; }
@@ -143,6 +143,6 @@ const att = a => !a ? '' : a.type === 'img' ? `<a class="att img" href="${esc(a.
 function phase(s, now = Date.now()) { const cyc = (s.focus + s.brk) * 6e4, tot = s.rounds * cyc, e = now - s.start;
   if (e < 0) return { st: 'soon', left: -e }; if (e >= tot) return { st: 'done' };
   const r = Math.floor(e / cyc), inC = e % cyc, f = s.focus * 6e4; return inC < f ? { st: 'focus', round: r + 1, left: f - inC, of: f } : { st: 'break', round: r + 1, left: cyc - inC, of: s.brk * 6e4 }; }
-const mmss = ms => { const t = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60; return (h ? ar(h) + ':' : '') + String(m).padStart(2, '0').replace(/\d/g, x => '٠١٢٣٤٥٦٧٨٩'[x]) + ':' + String(s).padStart(2, '0').replace(/\d/g, x => '٠١٢٣٤٥٦٧٨٩'[x]); };
+const mmss = ms => { const t = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60; return (h ? ar(h) + ':' : '') + String(m).padStart(2, '0').replace(/\d/g, x => '0123456789'[x]) + ':' + String(s).padStart(2, '0').replace(/\d/g, x => '0123456789'[x]); };
 const crowd = s => { const r = SEED.rng(s.seed || 7), n = 9 + Math.floor(r() * 30), out = []; for (let i = 0; i < n; i++) out.push(FAKES[Math.floor(r() * FAKES.length)]); return out; };
 const sessLink = s => location.origin + location.pathname + '#/s/' + s.id;

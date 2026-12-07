@@ -1,23 +1,24 @@
 /* نظام بسمة · the store in front: digital products, a pretend purchase, the buyer's own code, the Telegram bot step, and into the app.
    Nothing is charged and nothing is sent: the payment, the bot and the channel are acted out on this screen so the client can feel the path. */
-const CATS = [['all', 'الكل'], ['tahsili', 'التحصيلي'], ['qudrat', 'القدرات'], ['free', 'القسم المجاني'], ['parents', 'أولياء الأمور']];   // her store's own sections
+/* her store's own sections and her real products and prices (read from her screenshots, 7 Dec 2026). The descriptions under them are ours: we could not read hers */
+const CATS = [['all', 'المنتجات', 'grid', '#22D3EE'], ['parents', 'أولياء الأمور', 'users', '#3B82F6'], ['qudrat', 'القدرات', 'chart', '#FACC15'], ['free', 'القسم المجاني', 'gift', '#EC4899'], ['tahsili', 'التحصيلي', 'cap', '#A855F7']];
+const CATN = k => (CATS.find(c => c[0] === k) || [0, ''])[1];
 const PRODUCTS0 = [
-  { id: 'sub', cat: 'tahsili', kind: 'sub', name: 'اشتراك قناة التحصيلي + نظام بسمة', short: 'الباقة الكاملة', price: 149, color: '#15182D', desc: 'دخول قناة بسمة الخاصة على تيليجرام، ومعها حسابك في نظام بسمة: خطتك، إنجازك اليومي، المتصدرون، وجلسات «ادرس معنا». دفعة واحدة للموسم كامل.', has: ['قناة تيليجرام الخاصة', 'حساب في نظام بسمة', 'جلسات مذاكرة جماعية', 'متابعة من بسمة'] },
-  { id: 'bundle', cat: 'tahsili', kind: 'file', name: 'حزمة الملخصات الأربعة', short: 'رياضيات ، فيزياء ، كيمياء ، أحياء', price: 119, color: '#15182D', pages: 212, desc: 'الملخصات الأربعة في ملف واحد مرتب، مع فهرس لكل مادة.' },
-  { id: 'math', cat: 'tahsili', kind: 'file', name: 'ملخص الرياضيات', short: 'كل القوانين في ٥٦ صفحة', price: 39, color: '#5548F2', pages: 56, desc: 'القوانين والأفكار الأساسية مع مثال محلول لكل فكرة.' },
-  { id: 'phys', cat: 'tahsili', kind: 'file', name: 'ملخص الفيزياء', short: 'القوانين والوحدات', price: 39, color: '#0EA5A4', pages: 48, desc: 'كل قانون مع وحدته ومتى تستخدمه.' },
-  { id: 'chem', cat: 'tahsili', kind: 'file', name: 'ملخص الكيمياء', short: 'من الذرة إلى العضوية', price: 39, color: '#FF6A4D', pages: 52, desc: 'جداول مقارنة وملخصات سريعة قبل الاختبار.' },
-  { id: 'bio', cat: 'tahsili', kind: 'file', name: 'ملخص الأحياء', short: 'رسومات وجداول', price: 39, color: '#12B886', pages: 56, desc: 'رسومات مبسطة وجداول تسهّل الحفظ.' },
-  { id: 'bank', cat: 'tahsili', kind: 'file', name: 'بنك أسئلة التحصيلي', short: '١٠٠٠ سؤال مع الحل', price: 59, color: '#FF5C9A', pages: 340, desc: 'ألف سؤال مصنفة على المواد والأقسام، وكل سؤال معه حله.' },
-  { id: 'qq', cat: 'qudrat', kind: 'file', name: 'ملخص القدرات الكمّي', short: 'القوانين وطرق الحل السريعة', price: 35, color: '#3B82F6', pages: 44, desc: 'كل ما تحتاجه في القسم الكمّي، مرتب على الأبواب.' },
-  { id: 'qv', cat: 'qudrat', kind: 'file', name: 'ملخص القدرات اللفظي', short: 'التناظر ، الإكمال ، المقروء', price: 35, color: '#8B5CF6', pages: 40, desc: 'طريقة التفكير في كل نوع من أسئلة اللفظي، مع أمثلة.' },
-  { id: 'qb', cat: 'qudrat', kind: 'file', name: 'بنك تدريب القدرات', short: '٨٠٠ سؤال مع الحل', price: 49, color: '#0EA5A4', pages: 260, desc: 'أسئلة تدريب على الكمّي واللفظي، وكل سؤال معه حله.' },
-  { id: 'ftab', cat: 'free', kind: 'file', name: 'جدول مذاكرة أسبوعي', short: 'ملف تطبعه وتعبّيه', price: 0, color: '#FFAB01', pages: 2, desc: 'جدول بسيط ترتب فيه أسبوعك. هدية من بسمة.' },
-  { id: 'fgo', cat: 'free', kind: 'file', name: 'كيف تبدأ التحصيلي؟', short: 'دليل البداية', price: 0, color: '#12B886', pages: 12, desc: 'من أين تبدأ، وكم تذاكر، وكيف توزع المواد.' },
-  { id: 'pg', cat: 'parents', kind: 'file', name: 'دليل ولي الأمر', short: 'كيف تتابع ابنك بدون ضغط؟', price: 29, color: '#FF6A4D', pages: 24, desc: 'كيف تساند ابنك في موسم الاختبارات، ومتى تتدخل.' },
-  { id: 'pa', cat: 'parents', kind: 'file', name: 'دليل القبول الجامعي', short: 'النسب ، التخصصات ، المواعيد', price: 39, color: '#5548F2', pages: 36, desc: 'شرح مبسط للنسبة الموزونة وطريقة التقديم.' },
+  { id: 'sub', cat: 'tahsili', kind: 'sub', name: 'قناة التحصيلي 26 بسمه (علمي) + نظام بسمة', short: 'مع بسمه خطوة بخطوة حتى الـ 100', price: 39, color: '#B9763F', img: 'ch-tahsili.jpg', rate: 53, desc: 'قناة التحصيلي على تيليجرام مع بسمة، ومعها حسابك في نظام بسمة: خطتك، إنجازك اليومي، المتصدرون، وجلسات «ادرس معنا».', has: ['دليل شامل للتحصيلي', 'خطط مذاكرة وتختيم', 'ملفات وجداول', 'بثوث للأسئلة مع بسمة', 'متابعة مستمرة', 'حسابك في نظام بسمة'] },
+  { id: 'qubool', cat: 'qudrat', kind: 'file', name: 'دليل منصة قبول', short: 'ملف رقمي', price: 25, color: '#E0696B', img: 'p-qubool.jpg', pages: 24, desc: 'دليل من بسمة، تحمّله مباشرة بعد الدفع ويبقى في حسابك.' },
+  { id: 'jobs', cat: 'qudrat', kind: 'file', name: 'دليل البرامج المنتهية بالتوظيف', short: 'ملف رقمي', price: 25, color: '#C2511C', img: 'p-jobs.jpg', pages: 24, desc: 'دليل من بسمة، تحمّله مباشرة بعد الدفع ويبقى في حسابك.' },
+  { id: 'paths', cat: 'qudrat', kind: 'file', name: 'دليل المسارات و التنقلات', short: 'ملف رقمي', price: 25, color: '#3A1208', img: 'p-paths.jpg', pages: 24, desc: 'دليل من بسمة، تحمّله مباشرة بعد الدفع ويبقى في حسابك.' },
+  { id: 'first', cat: 'qudrat', kind: 'file', name: 'دليل اول ثانوي', short: 'ملف رقمي', price: 25, color: '#4A1A0C', img: 'p-first.jpg', pages: 24, desc: 'دليل من بسمة، تحمّله مباشرة بعد الدفع ويبقى في حسابك.' },
+  { id: 'qd', cat: 'qudrat', kind: 'file', name: 'دليل القدرات', short: 'ملف رقمي', price: 25, color: '#7A3A12', pages: 24, desc: 'دليل من بسمة، تحمّله مباشرة بعد الدفع ويبقى في حسابك.' },
+  { id: 'ftab', cat: 'free', kind: 'file', name: 'جدول مذاكرة أسبوعي', short: 'هدية من بسمة', price: 0, color: '#B8860B', pages: 2, desc: 'جدول بسيط ترتب فيه أسبوعك.' },
 ];
 I.bag = '<path d="M6 8h12l-1 12H7zM9 8V7a3 3 0 0 1 6 0v1"/>';
+I.grid = '<rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/>';
+I.gift = '<rect x="4" y="10" width="16" height="10" rx="1.500"/><path d="M3 7h18v3H3zM12 7v13M12 7c-1.500-3.500-5.500-3.500-5 0M12 7c1.500-3.500 5.500-3.500 5 0"/>';
+I.cap = '<path d="m3 9 9-4.500L21 9l-9 4.500zM7 11.500V16c2.500 2.500 7.500 2.500 10 0v-4.500M21 9v5"/>';
+I.menu = '<path d="M4 6h16M8 12h12M4 18h16"/>'; I.search = '<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4 4"/>';
+I.wa = '<path d="M5 19l1-3.600A7.500 7.500 0 1 1 9 18.300z"/><path d="M9.500 9c0 3 2.500 5.500 5.500 5.500l1-1.500-2-1-.800.800c-.900-.400-1.600-1.100-2-2l.800-.800-1-2z"/>';
+I.info = '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8h.010"/>'; I.book = '<path d="M12 6.500C10 5 7 4.500 4 5v13c3-.500 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.500-6 0-8 1.500zM12 6.500v13"/>'; I.card = '<rect x="3.500" y="6" width="17" height="12" rx="2.500"/><path d="M3.500 10h17M7 14.500h4"/>';
 const prod = id => S.products.find(p => p.id === id);
 const visible = () => S.products.filter(p => !p.hidden);
 const cartTotal = () => S.cart.reduce((a, id) => a + (prod(id) ? prod(id).price : 0), 0);
@@ -25,40 +26,56 @@ const mkCode = () => { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', r = () => Ar
 const sar = n => n === 0 ? '<span class="free">مجاني</span>' : `${ar(n)} <small>ريال</small>`;
 const myOrders = () => S.orders;
 const owned = () => [...new Set(S.orders.flatMap(o => o.items))];
-const cover = (p, cls = '') => p.kind === 'sub'
-  ? `<span class="cov sub ${cls}" style="--c:${p.color}">${MARK_SVG}<b>بسمة</b><i>القناة + النظام</i></span>`
-  : `<span class="cov ${cls}" style="--c:${p.color}"><em>تحصيلي</em><b>${esc(p.name.replace('ملخص ', ''))}</b><i>${p.pages ? ar(p.pages) + ' صفحة' : 'ملف رقمي'}</i></span>`;
+const cover = (p, cls = '') => p.img ? `<span class="pimg ${cls}"><img src="img/${p.img}" alt="${esc(p.name)}" loading="lazy"></span>`
+  : `<span class="cov ${cls}" style="--c:${p.color}"><em>دليل</em><b>${esc(p.name.replace('دليل ', ''))}</b><i>${p.pages ? ar(p.pages) + ' صفحة' : 'ملف رقمي'}</i></span>`;
+const stars = n => `<span class="stars">★★★★★${n ? `<small>(${ar(n)} تقييم)</small>` : ''}</span>`;
+const WA = 'https://wa.me/966548703866', TG = 'https://t.me/bosee376f', YT = 'https://youtube.com/@bosee_376';
 
 function storeShell(body, o = {}) { const n = S.cart.length;
-  return `<div class="demo"><span>نسخة تجريبية ، منتجات ودفع للعرض فقط</span><button data-a="swap">${ico('swap')}${S.role === 'admin' ? 'شوفي المنصة كطالب' : 'افتح لوحة بسمة'}</button></div>
-    <div class="shop"><header class="shop-top"><a class="brand" href="#/store">${MARK}<b>بسمة</b></a>
-      <div class="top-r">${S.role === 'student' ? `<a class="btn sm ghost" href="#/home">منصتي</a>` : S.role === 'admin' ? `<a class="btn sm ghost" href="#/a/dash">لوحتي</a>` : `<a class="btn sm ghost" href="#/login">دخول الطلاب</a>`}
-        <a class="icb" href="#/cart" aria-label="السلة">${ico('bag')}${n ? `<i class="bdg n">${ar(n)}</i>` : ''}</a></div></header>
+  return `<div class="demo"><span>نسخة تجريبية ، الدفع للعرض فقط</span><button data-a="swap">${ico('swap')}${S.role === 'admin' ? 'شوفي المنصة كطالب' : 'افتح لوحة بسمة'}</button></div>
+    <div class="shop"><header class="shop-top"><button class="icb" data-a="menu" aria-label="القائمة">${ico('menu')}</button><a class="brand" href="#/store" aria-label="بسمة">${MARK}</a>
+      <a class="icb" href="#/store" data-a="toProds" aria-label="بحث في المنتجات">${ico('search')}</a><a class="icb" href="#/cart" aria-label="السلة">${ico('bag')}<i class="bdg n">${ar(n)}</i></a></header>
       <main class="shop-page${o.narrow ? ' narrow' : ''}">${body}</main>
-      <footer class="shop-foot"><p>${MARK}<b>بسمة</b></p><span>منصة تساعد الطلاب وأولياء الأمور على الوصول للمعلومات والفرص التعليمية.</span>
-        <div class="s-links"><a href="https://t.me/bosee376b" target="_blank" rel="noopener">${ico('send')}تيليجرام</a><a href="https://youtube.com/@bosee_376" target="_blank" rel="noopener">${ico('study')}يوتيوب بسمة</a></div>
-        <span>جميع الحقوق محفوظة | ${ar(2026).replace(/٬/g, '')} بسمة</span><span>نسخة تجريبية: المنتجات والأسعار والدفع للعرض فقط.</span></footer></div>`; }
+      <footer class="shop-foot">${MARK}<span>منصة تساعد الطلاب وأولياء الأمور على الوصول للمعلومات والفرص التعليمية بشكل واضح ومنظم، نهدف لتسهيل رحلة الطالب.</span>
+        <div class="s-links"><a href="${WA}" target="_blank" rel="noopener">${ico('wa')}<span dir="ltr">+966548703866</span></a><a href="${TG}" target="_blank" rel="noopener">${ico('send')}تيليجرام</a><a href="${YT}" target="_blank" rel="noopener">${ico('study')}يوتيوب</a>
+          <a href="#/mine">طلباتي</a><a href="#/login">حسابي</a></div>
+        <small>جميع الحقوق محفوظة | 2026 بسمة ، نسخة تجريبية: الدفع والتحميل للعرض فقط.</small></footer>
+      <a class="wa" href="${WA}" target="_blank" rel="noopener" aria-label="واتساب بسمة">${ico('wa')}</a></div>`; }
+ACT.menu = () => sheet(`<h2>القائمة الرئيسية</h2><nav class="menu">${S.role === 'student' ? `<a href="#/home">${ico('me')}منصتي</a>` : S.role === 'admin' ? `<a href="#/a/dash">${ico('me')}لوحتي</a>` : `<a href="#/login">${ico('me')}تسجيل الدخول</a>`}
+  <a href="#/store">الرئيسية</a>${[['qudrat', 'القدرات'], ['tahsili', 'التحصيلي'], ['parents', 'أولياء الأمور'], ['all', 'المنتجات'], ['free', 'القسم المجاني']].map(([k, n]) => `<a href="#/store" data-a="cat" data-v="${k}" data-go="1">${n}</a>`).join('')}<a href="#/mine">مشترياتي</a></nav>`);
+const toProds = () => setTimeout(() => { const e = $('#prods'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+ACT.toProds = () => { if (location.hash !== '#/store') go('#/store'); toProds(); };
 
-/* ---------- the front ---------- */
-V.store = () => { const sub = prod('sub'), cat = UI.cat || 'all', rest = visible().filter(p => p.kind !== 'sub' && (cat === 'all' || p.cat === cat)), own = owned();
-  return storeShell(`<section class="s-hero"><div class="s-hero-t"><p>القدرات ، التحصيلي ، وأولياء الأمور</p><h1>لأن رحلتك<br>تستحق أن تكون<br>أسهل!</h1>
-        <span>معلومات ومصادر تعليمية متكاملة ، ومعها خطة ومتابعة وزملاء يذاكرون معك.</span></div>
-      ${sub && !sub.hidden ? `<a class="s-feat" href="#/p/sub"><div class="s-feat-h">${cover(sub, 'big')}<div><em>${esc(sub.short)}</em><b>${esc(sub.name)}</b></div></div>
+/* ---------- the front, in her own world ---------- */
+const pcard = (p, own) => `<a class="s-card" href="#/p/${p.id}">${cover(p)}<div><small class="c">${esc(CATN(p.cat))}</small><b>${esc(p.name)}</b><i>${sar(p.price)}${own.includes(p.id) ? '<em class="tag live">عندك</em>' : ''}</i><span class="go">${ico('bag')}</span></div></a>`;
+V.store = () => { const sub = prod('sub'), cat = UI.cat || 'all', rest = visible().filter(p => p.kind !== 'sub' && (cat === 'all' || p.cat === cat)), own = owned(), showSub = sub && !sub.hidden && (cat === 'all' || cat === 'tahsili');
+  const POS = [['4%', '18%', '0s'], ['9%', '', '1.2s', '8%'], ['45%', '2%', '.6s'], ['51%', '', '1.8s', '2%'], ['77%', '34%', '2.4s']];
+  return storeShell(`<section class="h-hero"><div><span class="pill">مع بسمة ما تضيع</span><h1>اختكم بسمة تعلمت الكثير وواجهت صعوبات حتى وصلت، لذا اخترت ان اكون طريقاً</h1><button class="btn orange" data-a="toProds">اكتشف معلومات بسمة</button></div>
+      <img src="img/girl-desk.jpg" alt="" width="1170" height="630"></section>
+    <nav class="orbit" aria-label="الأقسام">${CATS.map(([k, n, ic, c], i) => `<button class="planet${cat === k ? ' on' : ''}" data-a="cat" data-v="${k}" data-go="1" style="--c:${c};--d:${POS[i][2]};top:${POS[i][0]};${POS[i][3] ? `right:${POS[i][3]}` : `left:${POS[i][1]}`}"><svg class="pl" viewBox="0 0 150 100" aria-hidden="true"><circle cx="75" cy="50" r="31"/><ellipse cx="75" cy="50" rx="66" ry="17" transform="rotate(-17 75 50)"/></svg>${ico(ic)}<span>${n}</span></button>`).join('')}</nav>
+    <div class="sec-h" id="prods"><span class="pill">☆ الأكثر مبيعا</span><h2>أفضل الاختيارات هذا الشهر</h2></div>
+    <div class="cats">${CATS.map(([k, n]) => `<button class="${cat === k ? 'on' : ''}" data-a="cat" data-v="${k}">${n}</button>`).join('')}</div>
+    ${showSub ? `<a class="s-feat" href="#/p/sub">${cover(sub, 'xl')}<div class="s-feat-h"><em>${esc(sub.short)}</em><b>${esc(sub.name)}</b>${stars(sub.rate)}</div>
         <ul>${sub.has.map(x => `<li>${ico('check')}${esc(x)}</li>`).join('')}</ul>
-        <div class="s-feat-f"><b>${sar(sub.price)}</b><span>دفعة واحدة للموسم</span><i class="btn">${own.includes('sub') ? 'اشتريتها ✔' : 'اشترك الآن'}</i></div></a>` : ''}</section>
-    <section class="s-sec"><header><h2>المنتجات</h2><span class="muted">تحميل فوري بعد الدفع</span></header>
-      <div class="cats">${CATS.map(([k, n]) => `<button class="${cat === k ? 'on' : ''}" data-a="cat" data-v="${k}">${n}</button>`).join('')}</div>
-      <div class="s-grid">${rest.map(p => `<a class="s-card" href="#/p/${p.id}">${cover(p)}<div><b>${esc(p.name)}</b><span>${esc(p.short)}</span><i>${sar(p.price)}${own.includes(p.id) ? '<em class="tag live">عندك</em>' : ''}</i></div></a>`).join('')}</div></section>
-    <section class="s-sec how"><header><h2>من الشراء إلى المذاكرة في دقيقة</h2></header>
-      <ol>${[['تشتري من هنا', 'ادفع مرة واحدة، ويطلع لك كودك الخاص على طول.'], ['ترسل الكود لبوت بسمة', 'البوت يتأكد منه، ويعطيك رابط القناة لك أنت فقط.'], ['تفتح المنصة', 'حسابك جاهز: خطتك، إنجازك، وزملاؤك.']].map(([a, b], i) => `<li><i>${ar(i + 1)}</i><div><b>${a}</b><span>${b}</span></div></li>`).join('')}</ol></section>`); };
+        <div class="s-feat-f"><b>${sar(sub.price)}</b><span>دفعة واحدة للموسم</span><i class="btn">${own.includes('sub') ? 'اشتريتها ✔' : 'اشترك الآن'}</i></div></a>` : ''}
+    ${rest.length ? `<div class="s-grid">${rest.map(p => pcard(p, own)).join('')}</div>` : showSub ? '' : cat === 'parents' ? `<a class="sys" href="#/r"><h2>تقرير ولي الأمر</h2><p>قريبًا في هذا القسم: أدلة لأولياء الأمور. والحين: كل طالب في نظام بسمة يقدر يرسل لوالديه رابط يشوفون فيه التزامه هذا الأسبوع.</p></a>` : empty('ما فيه منتجات في هذا القسم', 'جرّب قسم ثاني.')}
+    <section class="sys"><h2>الجديد: نظام بسمة</h2><p>مو بس قناة وملفات. كل مشترك له حساب يرتّب فيه خطته، يسجّل إنجازه كل يوم، ويذاكر مع زملائه.</p>
+      <ol>${[['تشتري من هنا', 'ويطلع لك كودك الخاص على طول.'], ['ترسل الكود لبوت بسمة', 'يعطيك رابط القناة لك أنت فقط.'], ['تفتح النظام', 'خطتك، إنجازك، والمتصدرون.']].map(([a, b], i) => `<li><i>${i + 1}</i><div><b>${a}</b><span>${b}</span></div></li>`).join('')}</ol>
+      <div class="sys-shots"><div><b>خطتي</b><span>مهام يومية وأسبوعية على أقسام الكتاب</span></div><div><b>🔥 12</b><span>يوم متتالي من الالتزام</span></div><div><b>#3</b><span>ترتيبك في المتصدرين</span></div><div><b>50:00</b><span>جلسة «ادرس معنا» مع زملائك</span></div></div></section>
+    <div class="sec-h"><span class="pill brown">✦ من نحن</span><h2>لماذا تختار بسمة<em>لرحلتك التعليمية؟</em></h2><p>لأننا نؤمن أن الوصول للمعلومة الصحيحة يصنع فرقًا في مستقبلك. جمعنا لك المعلومات والإرشادات التي تحتاجها في مكان واحد، لتختصر وقت البحث وتفهم خياراتك وتتخذ قراراتك بثقة.</p></div>
+    <div class="why">${[['info', 'معلومة واضحة', 'محتوى منظم يسهل عليك فهم الخيارات التعليمية والمهنية.'], ['book', 'معلومات متكاملة', 'من اختبارات القدرات والتحصيلي إلى التخصصات والبرامج التدريبية.'], ['cap', 'توجيه مستمر', 'نساعدك على اكتشاف الخيارات المناسبة في مختلف مراحل رحلتك.'], ['clock', 'وقت أقل في البحث', 'كل ما تحتاجه للوصول إلى خطواتك التالية في مكان واحد.']].map(([i, a, b]) => `<div>${ico(i)}<b>${a}</b><span>${b}</span></div>`).join('')}</div>
+    <div class="sec-h"><span class="pill brown">✦ آراء العملاء</span><h2>طلاب واولياء امور يثقون في بسمة</h2><div class="trust">${stars()}<span>أكثر من <b>3599</b> تقييم إيجابي</span></div></div>
+    <div class="revs">${[1, 2, 3].map(i => `<figure><img src="img/rev${i}.jpg" alt="رأي من طلاب بسمة" loading="lazy"></figure>`).join('')}</div>
+    <div class="feat">${[['book', 'معلومات ومصادر تعليمية متكاملة', 'نوفر لك معلومات تساعدك على الاستعداد للاختبارات'], ['cap', 'توجيه نحو الاختيار المناسب', 'تساعد الطلاب على استكشاف الخيارات التعليمية والمهنية'], ['card', 'خيارات دفع آمنة', 'تجربة دفع ميسرة تساعدك على إتمام مشترياتك بسهولة'], ['bag', 'تجربة شراء واضحة', 'تصفح المنتجات، اختر ما يناسب احتياجاتك، وأكمل طلبك بسرعة وسهولة.']].map(([i, a, b]) => `<div><i>${ico(i)}</i><p><b>${a}</b><span>${b}</span></p></div>`).join('')}</div>`); };
 
 V.product = id => { const p = prod(id); if (!p || p.hidden) return storeShell(empty('المنتج غير موجود', '', '<a class="btn sm" href="#/store">المتجر</a>'), { narrow: 1 }); const inCart = S.cart.includes(p.id), has = owned().includes(p.id);
   return storeShell(`<a class="s-back" href="#/store">${ico('back', 'flipx')}المتجر</a>
-    <section class="s-prod">${cover(p, 'xl')}<div class="s-prod-t"><em>${esc(p.short)}</em><h1>${esc(p.name)}</h1><p>${esc(p.desc)}</p>
+    <section class="s-prod">${cover(p, 'xl')}<div class="s-prod-t"><em>${esc(CATN(p.cat))}</em><h1>${esc(p.name)}</h1><p>${esc(p.short)}. ${esc(p.desc)}</p>${p.rate ? stars(p.rate) + `<div class="trust">${stars()}<span>أكثر من <b>3599</b> تقييم إيجابي</span></div>` : ''}
       ${p.has ? `<ul class="s-has">${p.has.map(x => `<li>${ico('check')}${esc(x)}</li>`).join('')}</ul>` : `<ul class="s-has"><li>${ico('file')}ملف PDF ، ${ar(p.pages)} صفحة</li><li>${ico('check')}تحميل فوري بعد الدفع</li><li>${ico('check')}يبقى في حسابك وتحمله متى ما تبي</li></ul>`}
       <div class="s-buy"><b>${sar(p.price)}</b>${p.price === 0 ? `<button class="btn" data-a="dl">${ico('file')}حمّله مجانًا</button>` : has ? `<a class="btn" href="#/mine">في مشترياتك ✔</a>` : inCart ? `<a class="btn" href="#/cart">في السلة ، أكمل الشراء</a>` : `<button class="btn" data-a="buyNow" data-id="${p.id}">اشترِ الآن</button><button class="btn ghost" data-a="addCart" data-id="${p.id}">أضف للسلة</button>`}</div>
+      <div class="pays">${['مدى', 'Visa / Mastercard', 'STC Bank', 'Apple Pay', 'Samsung Pay'].map(x => `<span>${x}</span>`).join('')}</div>
       ${p.kind === 'sub' ? `<p class="perk">${ico('lock')}كودك لك أنت فقط ويشتغل مرة واحدة. لو أحد نسخه ما ينفعه.</p>` : ''}</div></section>`); };
-ACT.cat = e => { UI.cat = e.dataset.v; render(); };
+ACT.cat = e => { UI.cat = e.dataset.v; closeSheet(); if (location.hash !== '#/store') go('#/store'); else render(); if (e.dataset.go) toProds(); };
 ACT.addCart = e => { if (!S.cart.includes(e.dataset.id)) S.cart.push(e.dataset.id); save(); render(); toast('انضاف للسلة'); };
 ACT.buyNow = e => { if (!S.cart.includes(e.dataset.id)) S.cart.push(e.dataset.id); save(); go('#/cart'); };
 ACT.rmCart = e => { S.cart = S.cart.filter(x => x !== e.dataset.id); save(); render(); };
@@ -94,7 +111,7 @@ V.bot = id => { const o = S.orders.find(x => x.id === id); if (!o || !o.code) re
   return storeShell(`<div class="tg"><header class="tg-h"><a class="icb flip" href="#/done/${o.id}" aria-label="رجوع">${ico('back')}</a><span class="av bs">ب</span><div><b>بوت بسمة</b><i>محاكاة لمحادثة تيليجرام</i></div></header>
     <div class="tg-b">${B(`أهلًا ${esc(o.name)} 👋<br>أرسل لي كود اشتراكك وأدخّلك القناة والمنصة.`)}
       ${st >= 1 ? U(o.code) + B(`تم التحقق ✔<br>الكود صحيح ، وأول مرة يُستخدم. ربطته بحسابك في تيليجرام.`) + B(`هذا رابطك الخاص لقناة بسمة.<br><small>يشتغل لشخص واحد ومرة واحدة.</small>`, st === 1 ? `<button class="tg-btn" data-a="botJoin">انضم للقناة</button>` : '') : ''}
-      ${st >= 2 ? `<div class="tg-sys">انضممت إلى «قناة بسمة ، تحصيلي ${ar(2027)}»</div>` + B(`حسابك في نظام بسمة جاهز 🎉<br>ما تحتاج كلمة سر: تدخل من هنا متى ما تبي.`, `<button class="tg-btn pri" data-a="enterApp" data-id="${o.id}">افتح نظام بسمة</button>`) : ''}
+      ${st >= 2 ? `<div class="tg-sys">انضممت إلى «قناة بسمة ، تحصيلي 2027»</div>` + B(`حسابك في نظام بسمة جاهز 🎉<br>ما تحتاج كلمة سر: تدخل من هنا متى ما تبي.`, `<button class="tg-btn pri" data-a="enterApp" data-id="${o.id}">افتح نظام بسمة</button>`) : ''}
       ${again ? U(o.code) + B(`هذا الكود مستخدم من قبل ، ومربوط بحساب ثاني. ⛔<br>لو أنت صاحبه ، ادخل من حسابك نفسه في تيليجرام.`) : ''}</div>
     <footer class="tg-f">${st === 0 ? `<button class="btn wide" data-a="botSend">أرسل كودي <span dir="ltr">${o.code}</span></button>` : st >= 2 && !again ? `<button class="btn ghost wide" data-a="botAgain">وش يصير لو أحد ثاني جرّب كودي؟</button>` : `<p class="muted center">${st === 1 ? 'اضغط «انضم للقناة» فوق' : 'هكذا يرد البوت على أي أحد يجرب كودك.'}</p>`}</footer></div>`, { narrow: 1 }); };
 const botScroll = () => setTimeout(() => { const b = $('.tg-b'); if (b) b.scrollTop = b.scrollHeight; }, 30);
@@ -126,8 +143,8 @@ function fakeOrders() { const r = SEED.rng(4242), out = [], ids = PRODUCTS0.filt
 V.astore = () => { const all = [...S.orders, ...fakeOrders()].sort((a, b) => b.at - a.at), day = all.filter(o => Date.now() - o.at < 864e5), mo = all, sum = a => a.reduce((x, o) => x + o.total, 0), codes = all.filter(o => o.code), used = codes.filter(o => o.used).length;
   const vals = [], labs = []; for (let i = 13; i >= 0; i--) { const d = addDays(TODAY(), -i); vals.push(sum(all.filter(o => iso(new Date(o.at)) === d))); labs.push(ar(new Date(d + 'T12:00:00').getDate())); }
   return `<header class="ph"><h1>المتجر</h1><a class="btn sm ghost" href="#/store">شوفي المتجر</a></header>
-    <section class="kpis"><div class="g"><span>مبيعات اليوم</span><b>${ar(sum(day))}</b><i>${ar(day.length)} طلب</i></div><div><span>مبيعات آخر ١٤ يوم</span><b>${ar(sum(mo))}</b><i>${ar(mo.length)} طلب</i></div><div><span>أكواد مفعّلة</span><b>${ar(used)}</b><i>من ${ar(codes.length)} مباعة</i></div><div class="r"><span>اشتروا وما فعّلوا</span><b>${ar(codes.length - used)}</b><i>ذكّريهم من «التواصل»</i></div></section>
-    <section class="card"><header><h2>المبيعات آخر ١٤ يوم (ريال)</h2></header>${bars(vals, labs, { hi: 13 })}</section>
+    <section class="kpis"><div class="g"><span>مبيعات اليوم</span><b>${ar(sum(day))}</b><i>${ar(day.length)} طلب</i></div><div><span>مبيعات آخر 14 يوم</span><b>${ar(sum(mo))}</b><i>${ar(mo.length)} طلب</i></div><div><span>أكواد مفعّلة</span><b>${ar(used)}</b><i>من ${ar(codes.length)} مباعة</i></div><div class="r"><span>اشتروا وما فعّلوا</span><b>${ar(codes.length - used)}</b><i>ذكّريهم من «التواصل»</i></div></section>
+    <section class="card"><header><h2>المبيعات آخر 14 يوم (ريال)</h2></header>${bars(vals, labs, { hi: 13 })}</section>
     <section class="card"><header><h2>المنتجات</h2><button class="btn sm" data-a="newProd">${ico('plus')}منتج</button></header>
       ${S.products.map(p => `<div class="s-line${p.hidden ? ' off' : ''}">${cover(p, 'sm')}<div><b>${esc(p.name)}</b><span>${p.hidden ? 'مخفي من المتجر' : `${ar(all.filter(o => o.items.includes(p.id)).length)} مبيعة`}</span></div><i>${sar(p.price)}</i><button class="icb" data-a="editProd" data-id="${p.id}" aria-label="تعديل المنتج">${ico('edit')}</button></div>`).join('')}</section>
     <section class="card tbl"><header style="padding:10px 0 4px"><h2>آخر الطلبات</h2><span class="muted">كل كود لمشترٍ واحد</span></header>
@@ -150,7 +167,7 @@ V.report = () => { const me = S.me; if (!me) return storeShell(empty('ما في�
   return storeShell(`<div class="rep"><section class="rep-h"><span>تقرير ولي الأمر ، أسبوع ${fshort(ws)}</span><h1>${esc(me.name)}</h1><p>هدفه: <b>${esc(me.goal || 'لم يحدد بعد')}</b></p>
       <p>${w.days >= 5 ? 'أسبوع ممتاز: ملتزم أغلب الأيام.' : w.days >= 3 ? 'أسبوع جيد، ويحتاج شوي انتظام.' : 'هذا الأسبوع ضعيف، يحتاج تشجيعك.'}</p></section>
     <section class="stats"><div><b>${ar(wh)}</b><span>ساعة هذا الأسبوع من ${ar(me.weekHours || 0)}</span></div><div><b>${ar(w.tasks)}</b><span>مهمة أنجزها</span></div><div class="hot"><b>${ar(st.streak)}</b><span>يوم متتالي</span></div></section>
-    <section class="card"><header><h2>أيام الأسبوع</h2><span class="muted">${ar(w.days)} من ٧</span></header><div class="rep-days">${days.map(x => `<div class="${x.on ? 'on' : ''}"><span>${DAYN[x.i]}</span><b>${x.d > t ? '–' : ar(x.h)}</b><span>ساعة</span></div>`).join('')}</div></section>
+    <section class="card"><header><h2>أيام الأسبوع</h2><span class="muted">${ar(w.days)} من 7</span></header><div class="rep-days">${days.map(x => `<div class="${x.on ? 'on' : ''}"><span>${DAYN[x.i]}</span><b>${x.d > t ? '–' : ar(x.h)}</b><span>ساعة</span></div>`).join('')}</div></section>
     ${note ? `<section class="card"><header><h2>ملاحظة بسمة</h2></header><blockquote>${esc(note.text)}</blockquote></section>` : ''}
     <p class="perk lock">${ico('lock')}هذا التقرير للقراءة فقط. ولي الأمر ما يشوف الرسائل ولا يقدر يغيّر شي.</p></div>`, { narrow: 1 }); };
 ACT.shareRep = () => copy(location.origin + location.pathname + '#/r');

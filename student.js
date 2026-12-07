@@ -17,7 +17,7 @@ V.home = () => { const t = TODAY(), me = S.me, tasks = dayTasks(t), wk = weekTas
   const hour = new Date().getHours(), hi = hour < 12 ? 'صباح الخير' : hour < 18 ? 'مساء الخير' : 'مساء النور';
   return `<section class="hero">
       <div class="hero-t"><p>${hi} ،</p><h1>${esc(me.name)}</h1><span>${fday(t)}</span></div>
-      ${ring(pct, ar(pct) + '٪', tasks.length ? `${ar(tasks.filter(x => x.done).length)} من ${ar(tasks.length)} مهام` : 'ما فيه مهام اليوم', 172)}
+      ${ring(pct, ar(pct) + '%', tasks.length ? `${ar(tasks.filter(x => x.done).length)} من ${ar(tasks.length)} مهام` : 'ما فيه مهام اليوم', 172)}
       <div class="hero-chips"><div class="chip fire">${ico('fire')}<b>${ar(st)}</b><span>${st === 1 ? 'يوم' : st === 2 ? 'يومين' : 'يوم'} متتالي</span></div>
         <div class="chip"><b>${ar(w.pts)}</b><span>نقطة هذا الأسبوع</span></div><div class="chip"><b>${ar(h)}</b><span>ساعة اليوم</span></div></div>
       <div class="beads" aria-label="التزامك هذا الأسبوع">${[0, 1, 2, 3, 4, 5, 6].map(i => { const d = addDays(ws, i); return `<span class="${committed(d) ? 'on' : ''}${d === t ? ' now' : ''}${d > t ? ' fut' : ''}"><i></i>${DAY1[i]}</span>`; }).join('')}</div>
@@ -28,7 +28,7 @@ V.home = () => { const t = TODAY(), me = S.me, tasks = dayTasks(t), wk = weekTas
       ${wk.length ? `<h3 class="sub">مهام الأسبوع</h3>${wk.map(x => taskRow(x)).join('')}` : ''}
       <a class="btn ghost wide" href="#/log">سجّل ساعاتك وملاحظتك</a></section>
     <div class="duo"><a class="card mini" href="#/top"><span>ترتيبك هذا الأسبوع</span><b>${rank < 999 ? '#' + ar(rank) : 'مخفي'}</b><i>${rank <= 3 ? 'من المتصدرين 🏆' : rank < 999 ? `من ${ar(board('week', 'pts').length)} طالب` : 'فعّل الظهور من حسابي'}</i></a>
-      <a class="card mini" href="#/me"><span>إنجاز الخطة</span><b>${ar(myStats().pct)}٪</b><i>${ar(myStats().done)} مهمة منجزة</i></a></div>
+      <a class="card mini" href="#/me"><span>إنجاز الخطة</span><b>${ar(myStats().pct)}%</b><i>${ar(myStats().done)} مهمة منجزة</i></a></div>
     ${ann ? `<a class="card ann" href="#/msgs/${ann.id}"><span class="tag sun">${ann.kind === 'task' ? 'تحدي' : 'إعلان'}</span><b>${esc(ann.title)}</b><p>${esc(ann.items[0].text)}</p></a>` : ''}`; };
 
 /* ---------- خطتي ---------- */
@@ -51,12 +51,12 @@ ACT.planWeek = e => { UI.planDay = addDays(UI.planDay || TODAY(), +e.dataset.n);
 ACT.noop = () => toast('هذي مهمة من بسمة، تقدر تنجزها بس');
 ACT.toggle = e => { const t = S.tasks.find(x => x.id === e.dataset.id); if (!t) return; const before = dayPct(TODAY()), st0 = streak();
   t.done = !t.done; t.doneAt = t.done ? TODAY() : null; save();
-  if (t.done) { const p = dayPct(TODAY()); if (p === 100 && before < 100 && dayTasks(TODAY()).length) { notify('win', 'يوم كامل! خلّصت كل مهام اليوم 🎉', '#/log'); toast('يوم كامل 🎉 +٢٠ نقطة'); } else toast('+١٠ نقاط');
+  if (t.done) { const p = dayPct(TODAY()); if (p === 100 && before < 100 && dayTasks(TODAY()).length) { notify('win', 'يوم كامل! خلّصت كل مهام اليوم 🎉', '#/log'); toast('يوم كامل 🎉 +20 نقطة'); } else toast('+10 نقاط');
     const st = streak(); if (st > st0 && [3, 7, 14, 21, 30].includes(st)) notify('win', `${ar(st)} أيام متتالية 🔥 استمر`, '#/me'); }
   render(); };
 function taskForm(t) { const d = t || { title: '', subj: 'math', sec: '', kind: 'daily', due: UI.planDay || TODAY(), mins: 60 };
   sheet(`<h2>${t ? 'تعديل المهمة' : 'مهمة جديدة'}</h2><form data-f="saveTask" data-id="${t ? t.id : ''}">
-    <label>وش بتنجز؟<input name="title" required maxlength="80" value="${esc(d.title)}" placeholder="مثال: حل ٢٠ سؤال"></label>
+    <label>وش بتنجز؟<input name="title" required maxlength="80" value="${esc(d.title)}" placeholder="مثال: حل 20 سؤال"></label>
     <div class="row2"><label>المادة<select name="subj" data-ch="subjSecs">${SUBJ().map(s => `<option value="${s.id}"${s.id === d.subj ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
       <label>القسم<select name="sec">${secOpts(d.subj, d.sec)}</select></label></div>
     <div class="seg" role="radiogroup"><label><input type="radio" name="kind" value="daily"${d.kind === 'daily' ? ' checked' : ''}><span>يومية</span></label><label><input type="radio" name="kind" value="weekly"${d.kind === 'weekly' ? ' checked' : ''}><span>أسبوعية</span></label></div>
@@ -69,7 +69,7 @@ const FORMS = {};
 FORMS.saveTask = (f, d) => { const v = { title: d.title.trim(), subj: d.subj, sec: d.sec, kind: d.kind, due: d.due, mins: +d.mins || 0 }; if (!v.title) return;
   const t = S.tasks.find(x => x.id === f.dataset.id); if (t) Object.assign(t, v); else S.tasks.push(Object.assign({ id: uid(), done: false, from: 'me' }, v));
   if (v.kind === 'daily') UI.planDay = v.due; save(); closeSheet(); render(); toast(t ? 'تم الحفظ' : 'انضافت المهمة'); };
-ACT.editGoal = () => { const m = S.me; sheet(`<h2>هدفي الدراسي</h2><form data-f="saveGoal"><label>الهدف<input name="goal" maxlength="60" value="${esc(m.goal || '')}" placeholder="مثال: ٩٥ في التحصيلي"></label>
+ACT.editGoal = () => { const m = S.me; sheet(`<h2>هدفي الدراسي</h2><form data-f="saveGoal"><label>الهدف<input name="goal" maxlength="60" value="${esc(m.goal || '')}" placeholder="مثال: 95 في التحصيلي"></label>
   <div class="row2"><label>موعد الاختبار<input type="date" name="examDate" value="${m.examDate || ''}"></label><label>ساعات المذاكرة في الأسبوع<input type="number" name="weekHours" min="1" max="100" value="${m.weekHours || 14}"></label></div><button class="btn wide">حفظ</button></form>`); };
 FORMS.saveGoal = (f, d) => { Object.assign(S.me, { goal: d.goal.trim(), examDate: d.examDate, weekHours: +d.weekHours || 14 }); save(); closeSheet(); render(); toast('تم تحديث الخطة'); };
 
@@ -77,13 +77,13 @@ FORMS.saveGoal = (f, d) => { Object.assign(S.me, { goal: d.goal.trim(), examDate
 V.log = () => { const t = TODAY(), L = S.logs[t] || { hours: 0, note: '' }, tasks = dayTasks(t), pct = dayPct(t), past = [];
   for (let i = 1; i <= 45; i++) { const d = addDays(t, -i); if (S.logs[d] || dayTasks(d).length) past.push(d); }
   return `<header class="ph"><h1>إنجازاتي</h1><span class="muted">${fday(t)}</span></header>
-    <section class="card today"><div class="today-top">${ring(pct, ar(pct) + '٪', 'إنجاز اليوم', 120)}
+    <section class="card today"><div class="today-top">${ring(pct, ar(pct) + '%', 'إنجاز اليوم', 120)}
         <div class="hours"><span>ساعات المذاكرة اليوم</span><div class="step"><button data-a="hrs" data-n="-0.5" aria-label="أقل">−</button><b>${ar(L.hours)}</b><button data-a="hrs" data-n="0.5" aria-label="أكثر">+</button></div><i>${ar(dayPoints(t))} نقطة اليوم</i></div></div>
       <h3 class="sub">وش أنجزت؟</h3>${tasks.length ? tasks.map(x => taskRow(x)).join('') : empty('ما فيه مهام اليوم', 'أضف مهمة من خطتك وعلّم عليها هنا.', `<button class="btn sm" data-a="newTask">أضف مهمة</button>`)}
       <label class="note">ملاحظة اليوم<textarea data-in="note" rows="3" maxlength="300" placeholder="كيف كان يومك؟ وش الصعب؟ وش بتغيّر بكرة؟">${esc(L.note || '')}</textarea></label></section>
     <section class="card"><header><h2>السجل</h2><span class="muted">${ar(past.length)} يوم</span></header>
       ${past.length ? past.map(d => { const l = S.logs[d] || {}, n = dayTasks(d), p = dayPct(d), op = UI.open[d];
-        return `<div class="hist${op ? ' open' : ''}"><button class="hist-h" data-a="openDay" data-d="${d}"><span class="dot ${p === 100 ? 'full' : p >= 50 ? 'part' : committed(d) ? 'has' : ''}"></span><b>${fday(d)}</b><i>${ar(l.hours || 0)} س</i><em>${n.length ? ar(p) + '٪' : '–'}</em></button>
+        return `<div class="hist${op ? ' open' : ''}"><button class="hist-h" data-a="openDay" data-d="${d}"><span class="dot ${p === 100 ? 'full' : p >= 50 ? 'part' : committed(d) ? 'has' : ''}"></span><b>${fday(d)}</b><i>${ar(l.hours || 0)} س</i><em>${n.length ? ar(p) + '%' : '–'}</em></button>
           ${op ? `<div class="hist-b">${n.map(x => `<p class="${x.done ? 'd' : ''}">${x.done ? '✔' : '○'} ${esc(x.title)}</p>`).join('')}${l.note ? `<blockquote>${esc(l.note)}</blockquote>` : ''}</div>` : ''}</div>`; }).join('') : empty('سجلك يبدأ اليوم', 'كل يوم تسجله يظهر هنا، وترجع له متى ما تبي.')}</section>`; };
 ACT.hrs = e => { const t = TODAY(), L = S.logs[t] || (S.logs[t] = { hours: 0, note: '' }); L.hours = Math.max(0, Math.min(18, L.hours + +e.dataset.n)); save(); render(); };
 ACT.openDay = e => { UI.open[e.dataset.d] = !UI.open[e.dataset.d]; render(); };
@@ -136,7 +136,7 @@ function tickRoom() { const el = $('[data-room]'); if (!el) { clearInterval(room
   $('#rm-t').textContent = p.st === 'done' ? 'أحسنت' : mmss(p.left); $('#rm-r').textContent = p.round ? `الجولة ${ar(p.round)} من ${ar(s.rounds)}` : p.st === 'soon' ? when(s.start) : '';
   $('#rm-arc').setAttribute('stroke-dashoffset', p.of ? (289 * (1 - p.left / p.of)).toFixed(1) : 0);
   $$('.room-dots i', el).forEach(i => { const r = +i.dataset.r; i.className = p.st === 'done' || (p.round && r < p.round) ? 'd' : p.round === r ? 'c' : ''; });
-  const key = p.st + (p.round || ''); if (lastPhase && lastPhase !== key && lastPhase.startsWith('focus') && S.role === 'student' && !S.attended['s:' + s.id]) { S.attended['s:' + s.id] = 1; S.attended[TODAY()] = (S.attended[TODAY()] || 0) + 1; notify('win', 'أكملت جولة في «ادرس معنا» +١٥ نقطة', '#/top'); toast('جولة كاملة 👏 +١٥ نقطة'); }
+  const key = p.st + (p.round || ''); if (lastPhase && lastPhase !== key && lastPhase.startsWith('focus') && S.role === 'student' && !S.attended['s:' + s.id]) { S.attended['s:' + s.id] = 1; S.attended[TODAY()] = (S.attended[TODAY()] || 0) + 1; notify('win', 'أكملت جولة في «ادرس معنا» +15 نقطة', '#/top'); toast('جولة كاملة 👏 +15 نقطة'); }
   lastPhase = key; }
 
 /* ---------- الرسائل والإشعارات ---------- */
@@ -168,9 +168,9 @@ V.me = () => { const me = S.me, st = myStats(), t = TODAY(), vals = [], labs = [
     <section class="prof">${avatar(me, 'xl')}<div><b>${esc(me.name)}</b><span>${esc(me.goal || '')}</span><i>${me.phone ? `<span dir="ltr">${esc(me.phone)}</span>` : 'مربوط بحسابك في تيليجرام'}</i></div><button class="btn sm ghost" data-a="editMe">تعديل</button></section>
     <a class="livecard soon" href="#/mine"><span class="av gr">${ico('bag')}</span><div><b>مشترياتي</b><span>ملفاتك وكود اشتراكك</span></div><em>افتح</em></a>
     <section class="card"><header><h2>تقرير ولي الأمر</h2><a href="#/r">شوفه</a></header><p class="muted">رابط واحد ترسله لوالدك أو والدتك: يشوفون التزامك هذا الأسبوع فقط، بدون رسائلك.</p><button class="btn sm ghost" data-a="shareRep">${ico('link')}انسخ رابط التقرير</button></section>
-    <section class="stats"><div><b>${ar(Math.round(st.hours))}</b><span>إجمالي ساعات المذاكرة</span></div><div><b>${ar(st.days)}</b><span>يوم التزام</span></div><div><b>${ar(st.pct)}٪</b><span>إكمال الخطة</span></div>
+    <section class="stats"><div><b>${ar(Math.round(st.hours))}</b><span>إجمالي ساعات المذاكرة</span></div><div><b>${ar(st.days)}</b><span>يوم التزام</span></div><div><b>${ar(st.pct)}%</b><span>إكمال الخطة</span></div>
       <div><b>${ar(st.done)}</b><span>مهمة منجزة</span></div><div class="hot"><b>${ar(st.streak)}</b><span>يوم متتالي الآن</span></div><div><b>${ar(st.best)}</b><span>أطول سلسلة</span></div></section>
-    <section class="card"><header><h2>ساعاتك آخر ١٤ يوم</h2><span class="muted">${ar(Math.round(vals.reduce((a, b) => a + b, 0)))} ساعة</span></header>${bars(vals, labs, { hi: 13 })}
+    <section class="card"><header><h2>ساعاتك آخر 14 يوم</h2><span class="muted">${ar(Math.round(vals.reduce((a, b) => a + b, 0)))} ساعة</span></header>${bars(vals, labs, { hi: 13 })}
       <div class="cmp"><div><span>ساعات هذا الأسبوع</span><b>${ar(w1.hours)}</b>${dl(w1.hours, w2.hours)}</div><div><span>مهام هذا الأسبوع</span><b>${ar(w1.tasks)}</b>${dl(w1.tasks, w2.tasks)}</div></div></section>
     <section class="card set"><header><h2>الخصوصية</h2></header>
       <label class="sw"><div><b>أظهر في المتصدرين</b><span>اسمك اللي اخترته وترتيبك فقط.</span></div><input type="checkbox" data-tg="showTop"${me.showTop ? ' checked' : ''}><i></i></label>
