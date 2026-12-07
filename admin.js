@@ -19,7 +19,7 @@ V.adash = () => { const P = people(), n = P.length, act = P.filter(p => p.idle =
   return `<header class="ph"><h1>أهلًا بسمة</h1><span class="muted">${fday(TODAY())}</span></header>
     <section class="kpis"><div><span>الطلاب المسجلون</span><b>${ar(n)}</b></div><div class="g"><span>أنجزوا اليوم</span><b>${ar(act)}</b><i>${ar(Math.round(100 * act / n))}٪</i></div><div class="r"><span>متوقفون ٣ أيام أو أكثر</span><b>${ar(stop.length)}</b></div><div><span>متوسط إكمال الخطة</span><b>${ar(avg)}٪</b></div></section>
     ${inbox.length ? `<a class="livecard focus" href="#/a/th/${inbox[0].id}"><div class="pulse"></div><div><b>${ar(inbox.length)} ${inbox.length === 1 ? 'رد جديد' : 'ردود جديدة'} من الطلاب</b><span>${esc(inbox[0].title)}</span></div><em>افتحي</em></a>` : ''}
-    <section class="card"><header><h2>الطلاب النشطون آخر ١٤ يوم</h2></header>${bars(vals, labs, { hi: 13 })}</section>
+    <section class="card"><header><h2>الطلاب النشطون آخر ١٤ يوم</h2><a href="#/a/reports">التقارير</a></header>${bars(vals, labs, { hi: 13 })}</section>
     <section class="card"><header><h2>توزيع المستويات</h2><a href="#/a/students">كل الطلاب</a></header><div class="split">${Object.entries(LEVELS).map(([k, [nm, c]]) => `<button data-a="stLevel" data-v="${k}" style="--c:${c};flex:${Math.max(cnt(k), n * 0.08)}"><b>${ar(cnt(k))}</b><span>${nm}</span></button>`).join('')}</div></section>
     <div class="cols"><section class="card"><header><h2>الأكثر التزامًا هذا الأسبوع</h2></header>${best.map(p => stRow(p, `${ar(p.wk.pts)} نقطة`)).join('')}</section>
       <section class="card"><header><h2>يحتاجون تحفيز</h2><button class="btn sm ghost" data-a="sendTo" data-v="lv:low">راسليهم</button></header>${low.map(p => stRow(p, `${ar(p.pct)}٪`)).join('')}</section></div>
@@ -51,7 +51,7 @@ function detail(p) { if (p.real) { const t = TODAY(), days = []; for (let i = 0;
 V.ast = id => { const p = person(id); if (!p) return empty('الطالب غير موجود', '', '<a class="btn sm" href="#/a/students">كل الطلاب</a>'); const D = detail(p), d = (a, b, u) => a === b ? '<i class="eq">بدون تغيير</i>' : a > b ? `<i class="up">▲ ${ar(Math.round((a - b) * 10) / 10)} ${u}</i>` : `<i class="dn">▼ ${ar(Math.round((b - a) * 10) / 10)} ${u}</i>`;
   const vals = D.days.map(x => x.hours).reverse(), labs = D.days.map(x => ar(new Date(x.d + 'T12:00:00').getDate())).reverse();
   return `<header class="ph"><a class="icb flip" href="#/a/students" aria-label="رجوع">${ico('back')}</a><h1>ملف الطالب</h1></header>
-    <section class="prof">${avatar(p, 'xl')}<div><b>${esc(p.name)} ${lv(p)}</b><span>${esc(p.goal)}</span><i dir="ltr">${esc(p.phone)}</i></div></section>
+    <section class="prof">${avatar(p, 'xl')}<div><b>${esc(p.name)} ${lv(p)}</b><span>${esc(p.goal)}</span><i>${p.phone ? `<span dir="ltr">${esc(p.phone)}</span>` : 'مربوط بتيليجرام'}</i></div></section>
     <div class="acts"><button class="btn sm" data-a="sendTo" data-v="${p.id}">${ico('send')}رسالة خاصة</button><button class="btn sm ghost" data-a="perm" data-id="${p.id}">${ico('star')}${p.perm ? 'سحب صلاحية الجلسات' : 'صلاحية إنشاء جلسات'}</button><button class="btn sm ghost" data-a="suspend" data-id="${p.id}">${ico('lock')}${p.suspended ? 'تفعيل الحساب' : 'إيقاف الحساب'}</button><button class="btn sm ghost danger" data-a="delSt" data-id="${p.id}">${ico('trash')}حذف</button></div>
     <section class="stats"><div><b>${ar(p.pct)}٪</b><span>التزامه بالخطة</span></div><div><b>${ar(p.mo.hours)}</b><span>ساعات هذا الشهر</span></div><div><b>${ar(p.mo.tasks)}</b><span>مهام هذا الشهر</span></div><div class="hot"><b>${ar(p.streak)}</b><span>يوم متتالي</span></div><div><b>${ar(p.mo.days)}</b><span>يوم التزام في الشهر</span></div><div><b>${p.idle === 0 ? 'اليوم' : ar(p.idle) + ' يوم'}</b><span>آخر إنجاز</span></div></section>
     <section class="card"><header><h2>هذا الأسبوع مقارنة بالماضي</h2></header><div class="cmp three"><div><span>الساعات</span><b>${ar(p.wk.hours)}</b>${d(p.wk.hours, p.pw.hours, 'س')}</div><div><span>المهام</span><b>${ar(p.wk.tasks)}</b>${d(p.wk.tasks, p.pw.tasks, 'مهمة')}</div><div><span>أيام الالتزام</span><b>${ar(p.wk.days)}</b>${d(p.wk.days, p.pw.days, 'يوم')}</div></div>${bars(vals, labs, { hi: vals.length - 1, cls: 'short' })}</section>
@@ -119,8 +119,7 @@ INPUTS.quota = v => { S.settings.quota = Math.max(1, +v || 1); save(); };
 
 /* ---------- الإعدادات ---------- */
 V.asettings = () => `<header class="ph"><h1>الإعدادات</h1></header>
-  <section class="card set"><header><h2>كود الدعوة</h2></header><p class="muted pad">ما يسجّل في النظام إلا من معه الكود. شاركيه في قناة تيليجرام، وغيّريه متى ما تبين.</p>
-    <div class="copy"><code>${esc(S.settings.code)}</code><button class="btn sm ghost" data-a="newCode">كود جديد</button></div></section>
+  <section class="card set"><header><h2>الدخول والأكواد</h2><a href="#/a/store">المتجر</a></header><p class="muted pad">كل مشترٍ يطلع له كود خاص تلقائيًا بعد الدفع. الكود يشتغل مرة واحدة، والبوت يربطه بحساب الطالب في تيليجرام. ما فيه رابط مشترك ينتشر، وما فيه كلمات سر.</p></section>
   <section class="card"><header><h2>المواد والأقسام</h2><span class="muted">تظهر جاهزة للطالب في خطته</span></header>
     ${SUBJ().map(s => `<div class="subj" style="--c:${s.color}"><b>${esc(s.name)}</b><div>${s.secs.map((x, i) => `<span>${esc(x)}<button data-a="delSec" data-s="${s.id}" data-i="${i}" aria-label="حذف القسم">×</button></span>`).join('')}<form data-f="addSec" data-s="${s.id}"><input name="sec" maxlength="40" placeholder="قسم جديد" aria-label="قسم جديد في ${esc(s.name)}"><button class="icb" aria-label="إضافة">${ico('plus')}</button></form></div></div>`).join('')}</section>
   <section class="card"><header><h2>نظام النقاط</h2></header><div class="rules">${RULES.map(([a, b]) => `<p><span>${a}</span><b>+${ar(b)}</b></p>`).join('')}</div></section>
@@ -129,4 +128,4 @@ V.asettings = () => `<header class="ph"><h1>الإعدادات</h1></header>
 ACT.newCode = () => { S.settings.code = 'BASMA' + Math.floor(1000 + Math.random() * 9000); save(); render(); toast('الكود القديم توقف'); };
 ACT.delSec = e => { subj(e.dataset.s).secs.splice(+e.dataset.i, 1); save(); render(); };
 FORMS.addSec = (f, d) => { if (d.sec.trim()) { subj(f.dataset.s).secs.push(d.sec.trim()); save(); render(); } };
-ACT.reset = () => { localStorage.removeItem(KEY); load(); save(); go('#/'); render(); toast('رجعت النسخة من البداية'); };
+ACT.reset = () => { localStorage.removeItem(KEY); load(); save(); go('#/store'); render(); toast('رجعت النسخة من البداية'); };

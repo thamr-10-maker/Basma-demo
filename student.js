@@ -165,7 +165,8 @@ V.me = () => { const me = S.me, st = myStats(), t = TODAY(), vals = [], labs = [
   const w1 = span(7), w2 = (() => { let h = 0, k = 0; for (let i = 7; i < 14; i++) { const d = addDays(t, -i); h += (S.logs[d] && S.logs[d].hours) || 0; k += S.tasks.filter(x => x.done && x.doneAt === d).length; } return { hours: h, tasks: k }; })();
   const dl = (a, b) => a === b ? '<i class="eq">مثل الأسبوع الماضي</i>' : a > b ? `<i class="up">▲ ${ar(Math.round((a - b) * 10) / 10)} عن الأسبوع الماضي</i>` : `<i class="dn">▼ ${ar(Math.round((b - a) * 10) / 10)} عن الأسبوع الماضي</i>`;
   return `<header class="ph"><h1>حسابي</h1></header>
-    <section class="prof">${avatar(me, 'xl')}<div><b>${esc(me.name)}</b><span>${esc(me.goal || '')}</span><i dir="ltr">${esc(me.phone)}</i></div><button class="btn sm ghost" data-a="editMe">تعديل</button></section>
+    <section class="prof">${avatar(me, 'xl')}<div><b>${esc(me.name)}</b><span>${esc(me.goal || '')}</span><i>${me.phone ? `<span dir="ltr">${esc(me.phone)}</span>` : 'مربوط بحسابك في تيليجرام'}</i></div><button class="btn sm ghost" data-a="editMe">تعديل</button></section>
+    <a class="livecard soon" href="#/mine"><span class="av gr">${ico('bag')}</span><div><b>مشترياتي</b><span>ملفاتك وكود اشتراكك</span></div><em>افتح</em></a>
     <section class="stats"><div><b>${ar(Math.round(st.hours))}</b><span>إجمالي ساعات المذاكرة</span></div><div><b>${ar(st.days)}</b><span>يوم التزام</span></div><div><b>${ar(st.pct)}٪</b><span>إكمال الخطة</span></div>
       <div><b>${ar(st.done)}</b><span>مهمة منجزة</span></div><div class="hot"><b>${ar(st.streak)}</b><span>يوم متتالي الآن</span></div><div><b>${ar(st.best)}</b><span>أطول سلسلة</span></div></section>
     <section class="card"><header><h2>ساعاتك آخر ١٤ يوم</h2><span class="muted">${ar(Math.round(vals.reduce((a, b) => a + b, 0)))} ساعة</span></header>${bars(vals, labs, { hi: 13 })}
@@ -181,4 +182,4 @@ ACT.editMe = () => { const m = S.me; sheet(`<h2>بياناتي</h2><form data-f=
   <label>لون الصورة</label><div class="colors">${SEED.AV.map(c => `<label><input type="radio" name="color" value="${c}"${c === m.color ? ' checked' : ''}><span style="--c:${c}"></span></label>`).join('')}</div><button class="btn wide">حفظ</button></form>`); };
 FORMS.saveMe = (f, d) => { S.me.name = d.name.trim() || S.me.name; S.me.color = d.color || S.me.color; save(); closeSheet(); render(); toast('تم الحفظ'); };
 const TOGGLES = { showTop: v => { S.me.showTop = v; }, dark: v => { S.theme = v ? 'dark' : 'light'; applyTheme(); }, push: v => { if (v) ACT.push(); else S.settings.push = false; } };
-ACT.logout = () => { S.role = null; save(); go('#/'); };
+ACT.logout = () => { S.role = null; save(); go('#/store'); };

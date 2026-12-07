@@ -1,5 +1,5 @@
 /* نظام بسمة · core: the saved state, dates, points, small UI pieces shared by the student's side and the control panel */
-const KEY = 'basma-demo-v1';
+const KEY = 'basma-demo-v2';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const ar = n => Number(n).toLocaleString('ar-EG', { maximumFractionDigits: 1 });
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -23,12 +23,12 @@ const hrs = h => { const H = Math.floor(h), M = Math.round((h - H) * 60); return
 
 /* ---- the saved state ---- */
 const FRESH = () => ({
-  v: 1, role: null, theme: 'light', me: null, tasks: [], logs: {}, notif: [], threads: [], sessions: [], groups: [], over: {}, attended: {},
+  v: 2, role: null, cart: [], orders: [], products: JSON.parse(JSON.stringify(PRODUCTS0)), theme: 'light', me: null, tasks: [], logs: {}, notif: [], threads: [], sessions: [], groups: [], over: {}, attended: {},
   settings: { code: 'BASMA2026', quota: 2, push: false },
   subjects: JSON.parse(JSON.stringify(SEED.SUBJECTS)),
 });
 let S;
-function load() { try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; } if (!S || S.v !== 1) { S = FRESH(); seedWorld(); } }
+function load() { try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; } if (!S || S.v !== 2) { S = FRESH(); seedWorld(); } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 const FAKES = SEED.students();
 const fakes = () => FAKES.filter(f => !(S.over[f.id] && S.over[f.id].deleted));
