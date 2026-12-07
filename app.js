@@ -3,7 +3,10 @@ const NAV_S = [['home', 'الرئيسية', 'home'], ['plan', 'خطتي', 'plan'
 const NAV_A = [['a/dash', 'الرئيسية', 'home'], ['a/students', 'الطلاب', 'users'], ['a/store', 'المتجر', 'bag'], ['a/send', 'التواصل', 'send'], ['a/sessions', 'ادرس معنا', 'study'], ['a/reports', 'التقارير', 'chart'], ['a/top', 'المتصدرون', 'top'], ['a/settings', 'الإعدادات', 'gear']];
 let pending = null;
 function applyTheme() { document.documentElement.dataset.theme = S.theme; }
-const MARK = `<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="var(--pri)"/><path d="M11 21.500c2.500 5.500 15.500 5.500 18 0" fill="none" stroke="#fff" stroke-width="3.400" stroke-linecap="round"/><circle cx="14.500" cy="14.500" r="2.300" fill="#fff"/><circle cx="25.500" cy="14.500" r="2.300" fill="#FFB82E"/></svg>`;
+/* her mark: the logo of her own store (basma-alshahri.com); if it cannot load, a drawn stand-in */
+const LOGO_URL = 'https://cdn.files.salla.network/other/773915796/8d8b9730-e405-492a-9862-7a1e7969d3bc-standard.webp';
+const MARK_SVG = `<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="var(--pri)"/><path d="M11 21.500c2.500 5.500 15.500 5.500 18 0" fill="none" stroke="#15182D" stroke-width="3.400" stroke-linecap="round"/><circle cx="14.500" cy="14.500" r="2.300" fill="#15182D"/><circle cx="25.500" cy="14.500" r="2.300" fill="#fff"/></svg>`;
+const MARK = `<img class="mark" src="${LOGO_URL}" alt="بسمة" width="40" height="40" onerror="this.outerHTML=MARK_SVG">`;
 
 /* ---- Basma's own door (the students come in through the store and Telegram: store.js) ---- */
 V.auth = () => `<main class="auth"><div class="auth-in narrow"><button class="icb flip back" data-a="authBack" aria-label="رجوع">${ico('back')}</button>${MARK}
@@ -12,7 +15,7 @@ ACT.demo = () => { if (!S.me) seedMe(); S.role = 'student'; save(); go(pending |
 ACT.authA = () => { UI.authOn = true; if (location.hash === '#/login') render(); else go('#/login'); };
 ACT.authBack = () => { UI.authOn = false; render(); };
 FORMS.adminIn = () => { S.role = 'admin'; UI.authOn = false; save(); go('#/a/dash'); render(); };
-const STORE = { store: () => V.store(), p: id => V.product(id), cart: () => V.cart(), done: id => V.done(id), bot: id => V.bot(id), mine: () => V.mine() };
+const STORE = { r: () => V.report(), store: () => V.store(), p: id => V.product(id), cart: () => V.cart(), done: id => V.done(id), bot: id => V.bot(id), mine: () => V.mine() };
 ACT.swap = () => { UI.authOn = false; if (S.role === 'admin') { if (!S.me) seedMe(); S.role = 'student'; save(); go('#/home'); } else { S.role = 'admin'; save(); go('#/a/dash'); } render(); };
 
 /* ---- the frame round every screen ---- */

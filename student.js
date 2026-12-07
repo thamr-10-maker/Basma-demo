@@ -167,6 +167,7 @@ V.me = () => { const me = S.me, st = myStats(), t = TODAY(), vals = [], labs = [
   return `<header class="ph"><h1>حسابي</h1></header>
     <section class="prof">${avatar(me, 'xl')}<div><b>${esc(me.name)}</b><span>${esc(me.goal || '')}</span><i>${me.phone ? `<span dir="ltr">${esc(me.phone)}</span>` : 'مربوط بحسابك في تيليجرام'}</i></div><button class="btn sm ghost" data-a="editMe">تعديل</button></section>
     <a class="livecard soon" href="#/mine"><span class="av gr">${ico('bag')}</span><div><b>مشترياتي</b><span>ملفاتك وكود اشتراكك</span></div><em>افتح</em></a>
+    <section class="card"><header><h2>تقرير ولي الأمر</h2><a href="#/r">شوفه</a></header><p class="muted">رابط واحد ترسله لوالدك أو والدتك: يشوفون التزامك هذا الأسبوع فقط، بدون رسائلك.</p><button class="btn sm ghost" data-a="shareRep">${ico('link')}انسخ رابط التقرير</button></section>
     <section class="stats"><div><b>${ar(Math.round(st.hours))}</b><span>إجمالي ساعات المذاكرة</span></div><div><b>${ar(st.days)}</b><span>يوم التزام</span></div><div><b>${ar(st.pct)}٪</b><span>إكمال الخطة</span></div>
       <div><b>${ar(st.done)}</b><span>مهمة منجزة</span></div><div class="hot"><b>${ar(st.streak)}</b><span>يوم متتالي الآن</span></div><div><b>${ar(st.best)}</b><span>أطول سلسلة</span></div></section>
     <section class="card"><header><h2>ساعاتك آخر ١٤ يوم</h2><span class="muted">${ar(Math.round(vals.reduce((a, b) => a + b, 0)))} ساعة</span></header>${bars(vals, labs, { hi: 13 })}
