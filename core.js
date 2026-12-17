@@ -1,5 +1,5 @@
 /* نظام بسمة · core: the saved state, dates, points, small UI pieces shared by the student's side and the control panel */
-const KEY = 'basma-demo-v5';
+const KEY = typeof LIVE !== 'undefined' && LIVE ? 'basma-live-v1' : 'basma-demo-v5';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const ar = n => Number(n).toLocaleString('en-US', { maximumFractionDigits: 1 });   // western digits, as on her store
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -28,9 +28,10 @@ const FRESH = () => ({
   subjects: JSON.parse(JSON.stringify(SEED.SUBJECTS)),
 });
 let S;
-function load() { try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; } if (!S || S.v !== 5) { S = FRESH(); seedWorld(); } }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-const FAKES = SEED.students();
+function load() { try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; } if (!S || S.v !== 5) { S = FRESH(); if (!LIVE) seedWorld(); } if (LIVE && S.role === 'student' && !S.me) S.role = null; if (LIVE && S._f) FAKES = S._f; }
+function saveLocal() { try { if (LIVE) S._f = FAKES; localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function save() { saveLocal(); if (LIVE) Live.changed(); }
+let FAKES = LIVE ? [] : SEED.students();   // in the real mode this is filled with the real students
 const fakes = () => FAKES.filter(f => !(S.over[f.id] && S.over[f.id].deleted));
 const ov = id => S.over[id] || (S.over[id] = {});
 
@@ -99,7 +100,7 @@ const myStats = () => { const all = S.tasks.length, done = S.tasks.filter(x => x
 /* ---- the leaderboard: the invented students and him. For the ready-made account the top is set around his own points so he sits third ---- */
 function board(period, metric) {
   const k = period === 'week' ? 'wk' : 'mo', me = S.me, mine = span(period === 'week' ? 7 : 30), ms = streak();
-  let rows = fakes().filter(f => !(S.over[f.id] && S.over[f.id].suspended)).map(f => ({ id: f.id, name: f.name, color: f.color, pts: f[k].pts, days: f[k].days, tasks: f[k].tasks, streak: f.streak }));
+  let rows = fakes().filter(f => !(S.over[f.id] && S.over[f.id].suspended) && !f.suspended && f.showTop !== false).map(f => ({ id: f.id, name: f.name, color: f.color, pts: f[k].pts, days: f[k].days, tasks: f[k].tasks, streak: f.streak }));
   if (me && me.demo) { rows.sort((a, b) => b.pts - a.pts); const top = Math.max(mine.pts, 1); rows.forEach((r, i) => { r.pts = i === 0 ? Math.round(top * 1.16) : i === 1 ? Math.round(top * 1.06) : Math.min(r.pts, Math.round(top * (0.97 - i * 0.003))); }); }
   if (me && me.showTop && !me.suspended) rows.push({ id: 'me', name: me.name, color: me.color, pts: mine.pts, days: mine.days, tasks: mine.tasks, streak: ms, me: true });
   const f = { pts: 'pts', commit: 'days', tasks: 'tasks', streak: 'streak' }[metric] || 'pts';
@@ -144,7 +145,7 @@ function phase(s, now = Date.now()) { const cyc = (s.focus + s.brk) * 6e4, tot =
   if (e < 0) return { st: 'soon', left: -e }; if (e >= tot) return { st: 'done' };
   const r = Math.floor(e / cyc), inC = e % cyc, f = s.focus * 6e4; return inC < f ? { st: 'focus', round: r + 1, left: f - inC, of: f } : { st: 'break', round: r + 1, left: cyc - inC, of: s.brk * 6e4 }; }
 const mmss = ms => { const t = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60; return (h ? ar(h) + ':' : '') + String(m).padStart(2, '0').replace(/\d/g, x => '0123456789'[x]) + ':' + String(s).padStart(2, '0').replace(/\d/g, x => '0123456789'[x]); };
-const crowd = s => { const r = SEED.rng(s.seed || 7), n = 9 + Math.floor(r() * 30), out = []; for (let i = 0; i < n; i++) out.push(FAKES[Math.floor(r() * FAKES.length)]); return out; };
+const crowd = s => { if (LIVE) return s.crowd || Array.from({ length: s.n || 0 }, () => ({ name: '', color: '#B85E32' })); const r = SEED.rng(s.seed || 7), n = 9 + Math.floor(r() * 30), out = []; for (let i = 0; i < n; i++) out.push(FAKES[Math.floor(r() * FAKES.length)]); return out; };
 const sessLink = s => location.origin + location.pathname + '#/s/' + s.id;
 
 /* days left to the exam (Basma sets the date once for everyone) */

@@ -460,3 +460,6 @@ img.mark,.top img.mark,.shop-top img.mark,.rail img.mark{width:auto!important}.s
 .les-b form{display:flex;gap:8px}.les-b input{flex:1;min-width:0;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;font:inherit;color:var(--ink)}
 .code-big{font:800 30px/1.2 var(--fd);letter-spacing:.08em;text-align:center;padding:14px;border-radius:16px;background:var(--soft);color:var(--pri)}
 @media (min-width:900px){.count b{font-size:76px}.count img{width:128px}}
+
+/* real mode: a button that is waiting for the database */
+.btn:disabled{opacity:.6;pointer-events:none}.btn.wait{position:relative}.auth .seg.big{margin:6px 0 4px}.auth p.muted{font-size:13px;margin-top:2px}

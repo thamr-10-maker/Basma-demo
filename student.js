@@ -118,6 +118,7 @@ ACT.newSess = () => { if (S.role === 'student' && sessionsThisWeek() >= S.settin
     <div class="row3"><label>وقت المذاكرة (د)<input type="number" name="focus" min="5" max="120" step="5" value="50"></label><label>وقت الراحة (د)<input type="number" name="brk" min="1" max="30" value="10"></label><label>عدد الجولات<input type="number" name="rounds" min="1" max="8" value="3"></label></div>
     <label class="tick"><input type="checkbox" name="now"><span>ابدأ الآن</span></label><button class="btn wide">أنشئ الجلسة</button></form>`); };
 FORMS.saveSess = (f, d) => { const admin = S.role === 'admin', s = { id: uid(), title: d.title.trim(), by: admin ? 'basma' : 'me', byName: admin ? 'بسمة' : S.me.name, start: d.now ? Date.now() : +new Date(d.date + 'T' + d.time), focus: +d.focus || 50, brk: +d.brk || 10, rounds: +d.rounds || 3, seed: Math.floor(Math.random() * 999), made: Date.now() };
+  if (LIVE) { Live.busy(f, true); return Live.call('b_session_save', { p_s: s }).then(r => { Live.busy(f, false); if (!r.ok) return Live.say(r); (S.seenSess || (S.seenSess = {}))[s.id] = 1; S.sessions.push(s); save(); closeSheet(); go((admin ? '#/a/s/' : '#/s/') + s.id); toast('الجلسة جاهزة'); }); }
   S.sessions.push(s); notify('session', `جلسة مذاكرة جديدة: ${s.title} ، ${when(s.start)}`, '#/s/' + s.id); save(); closeSheet(); go((admin ? '#/a/s/' : '#/s/') + s.id); toast('الجلسة جاهزة'); };
 V.room = id => { const s = S.sessions.find(x => x.id === id); if (!s) return `<header class="ph"><a class="icb flip" href="#/study">${ico('back')}</a><h1>الجلسة</h1></header>${empty('الجلسة غير موجودة', 'يمكن انتهت أو انحذفت.', '<a class="btn sm" href="#/study">كل الجلسات</a>')}`;
   const p = phase(s), cr = crowd(s), admin = S.role === 'admin';
@@ -130,9 +131,9 @@ V.room = id => { const s = S.sessions.find(x => x.id === id); if (!s) return `<h
     ${admin || s.by === 'me' ? `<section class="card share"><header><h2>رابط الجلسة</h2></header><p class="muted">شاركي الرابط في قناة تيليجرام. يفتح فقط لمن عنده حساب في النظام.</p><div class="copy"><code>${esc(sessLink(s))}</code><button class="btn sm" data-a="copyLink" data-id="${s.id}">${ico('link')}نسخ</button></div>
       ${admin || s.by === 'me' ? `<button class="btn danger ghost wide" data-a="delSess" data-id="${s.id}">حذف الجلسة</button>` : ''}</section>` : ''}`; };
 ACT.copyLink = e => copy(sessLink(S.sessions.find(x => x.id === e.dataset.id)));
-ACT.delSess = e => { S.sessions = S.sessions.filter(x => x.id !== e.dataset.id); save(); toast('انحذفت الجلسة'); go(S.role === 'admin' ? '#/a/sessions' : '#/study'); };
+ACT.delSess = e => { if (LIVE) Live.call('b_session_del', { p_id: e.dataset.id }); S.sessions = S.sessions.filter(x => x.id !== e.dataset.id); save(); toast('انحذفت الجلسة'); go(S.role === 'admin' ? '#/a/sessions' : '#/study'); };
 let roomTimer = null, lastPhase = null;
-function tickRoom() { const el = $('[data-room]'); if (!el) { clearInterval(roomTimer); roomTimer = null; lastPhase = null; return; } const s = S.sessions.find(x => x.id === el.dataset.room); if (!s) return; const p = phase(s);
+function tickRoom() { const el = $('[data-room]'); if (!el) { clearInterval(roomTimer); roomTimer = null; lastPhase = null; return; } const s = S.sessions.find(x => x.id === el.dataset.room); if (!s) return; const p = phase(s); if (LIVE && p.st !== 'done') Live.roomBeat(s);
   el.className = 'room ' + p.st; $('#rm-st').textContent = { soon: 'تبدأ بعد', focus: 'وقت المذاكرة', break: 'وقت الراحة', done: 'انتهت الجلسة' }[p.st];
   $('#rm-t').textContent = p.st === 'done' ? 'أحسنت' : mmss(p.left); $('#rm-r').textContent = p.round ? `الجولة ${ar(p.round)} من ${ar(s.rounds)}` : p.st === 'soon' ? when(s.start) : '';
   $('#rm-arc').setAttribute('stroke-dashoffset', p.of ? (289 * (1 - p.left / p.of)).toFixed(1) : 0);
@@ -153,13 +154,15 @@ ACT.readN = e => { const n = S.notif.find(x => x.id === e.dataset.id); if (n) { 
 ACT.readAll = () => { S.notif.forEach(n => n.read = true); save(); render(); };
 ACT.push = async () => { if (!('Notification' in window)) { toast('متصفحك ما يدعم الإشعارات. أضف المنصة للشاشة الرئيسية أول.'); return; } const p = await Notification.requestPermission(); S.settings.push = p === 'granted'; save(); render(); toast(S.settings.push ? 'تم تفعيل الإشعارات' : 'ما تم السماح بالإشعارات'); if (S.settings.push) notify('remind', 'الإشعارات شغّالة ✔', '#/msgs'); };
 V.thread = id => { const t = S.threads.find(x => x.id === id), admin = S.role === 'admin'; if (!t) return empty('الرسالة غير موجودة', '', `<a class="btn sm" href="${admin ? '#/a/send' : '#/msgs'}">رجوع</a>`);
-  if (!admin && t.unread) { t.unread = false; save(); } if (admin && t.replyUnread) { t.replyUnread = false; save(); }
+  if (!admin && t.unread) { t.unread = false; (S.read || (S.read = {}))[t.id] = Math.max(Date.now(), t.at + 1); save(); } if (admin && t.replyUnread) { t.replyUnread = false; if (LIVE) Live.call('b_admin_seen', { p_thread: t.id }); save(); }
   return `<header class="ph"><a class="icb flip" href="${admin ? '#/a/send' : '#/msgs'}" aria-label="رجوع">${ico('back')}</a><h1>${esc(t.title)}</h1><span class="tag ${t.kind === 'dm' ? '' : 'sun'}">${KIND[t.kind]}</span></header>
-    ${admin ? `<p class="lead">أُرسلت إلى: ${esc(toName(t.to))}</p>` : ''}
+    ${admin ? `<p class="lead">أُرسلت إلى: ${esc(toName(t.to))}${LIVE ? ` <button class="btn sm ghost danger" data-a="delThread" data-id="${t.id}">${ico('trash')}حذف الرسالة</button>` : ''}</p>` : ''}
     <section class="chat">${t.items.map(m => { const mine = admin ? m.who === 'basma' : m.who === 'me'; return `<div class="msg ${mine ? 'out' : 'in'}">${!mine ? `<small>${m.who === 'basma' ? 'بسمة' : esc(m.name || (S.me && S.me.name) || 'طالب')}</small>` : ''}<p>${esc(m.text)}</p>${att(m.att)}<i>${when(m.at)}</i></div>`; }).join('')}</section>
     ${t.canReply || admin ? `<form class="reply" data-f="reply" data-id="${t.id}"><input name="text" required maxlength="500" placeholder="${admin ? 'اكتبي ردّك…' : 'اكتب ردّك لبسمة…'}" autocomplete="off"><button class="btn sm" aria-label="إرسال">${ico('send')}</button></form>` : `<p class="perk lock">${ico('lock')}هذي الرسالة للقراءة فقط.</p>`}`; };
 FORMS.reply = (f, d) => { const t = S.threads.find(x => x.id === f.dataset.id), admin = S.role === 'admin'; if (!t || !d.text.trim()) return;
-  t.items.push({ who: admin ? 'basma' : 'me', text: d.text.trim(), at: Date.now() }); t.at = Date.now(); if (admin) { t.unread = true; notify('msg', 'رد جديد من بسمة', '#/msgs/' + t.id); } else t.replyUnread = true; save(); render(); const c = $('.chat'); if (c) c.scrollTop = c.scrollHeight; };
+  t.items.push({ who: admin ? 'basma' : 'me', text: d.text.trim(), at: Date.now() }); t.at = Date.now();
+  if (LIVE) { if (admin) Live.call('b_admin_reply', { p_thread: t.id, p_text: d.text.trim() }).then(r => { if (!r.ok) Live.say(r); }); else { (S.read || (S.read = {}))[t.id] = Date.now() + 5000; (S.seen || (S.seen = {}))[t.id] = Date.now() + 5000; Live.call('b_reply', { p_thread: t.id, p_text: d.text.trim() }).then(r => { if (!r.ok) Live.say(r); }); } }
+  else if (admin) { t.unread = true; notify('msg', 'رد جديد من بسمة', '#/msgs/' + t.id); } else t.replyUnread = true; save(); render(); const c = $('.chat'); if (c) c.scrollTop = c.scrollHeight; };
 
 /* ---------- حسابي ---------- */
 V.me = () => { const me = S.me, st = myStats(), t = TODAY(), vals = [], labs = []; for (let i = 13; i >= 0; i--) { const d = addDays(t, -i); vals.push((S.logs[d] && S.logs[d].hours) || 0); labs.push(ar(new Date(d + 'T12:00:00').getDate())); }
@@ -182,7 +185,7 @@ ACT.editMe = () => { const m = S.me; sheet(`<h2>بياناتي</h2><form data-f=
   <label>لون الصورة</label><div class="colors">${SEED.AV.map(c => `<label><input type="radio" name="color" value="${c}"${c === m.color ? ' checked' : ''}><span style="--c:${c}"></span></label>`).join('')}</div><button class="btn wide">حفظ</button></form>`); };
 FORMS.saveMe = (f, d) => { S.me.name = d.name.trim() || S.me.name; S.me.color = d.color || S.me.color; save(); closeSheet(); render(); toast('تم الحفظ'); };
 const TOGGLES = { showTop: v => { S.me.showTop = v; }, dark: v => { S.theme = v ? 'dark' : 'light'; applyTheme(); }, push: v => { if (v) ACT.push(); else S.settings.push = false; } };
-ACT.logout = () => { S.role = null; UI.liveSeen = false; save(); go('#/login'); };
+ACT.logout = () => { if (LIVE) { const out = () => Live.signOutLocal(); return void (S.role === 'student' ? Live.push().then(out, out) : out()); } S.role = null; UI.liveSeen = false; save(); go('#/login'); };
 
 /* ---------- دروسي: the book's sections are ready; the student adds his own lessons under each ---------- */
 V.lessons = () => { const sid = UI.lesS || S.subjects[0].id, sb = subj(sid), L = S.lessons || (S.lessons = []), all = L.filter(x => x.subj === sid), dn = all.filter(x => x.done).length;

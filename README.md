@@ -1,6 +1,10 @@
-# نظام بسمة · نسخة تجريبية
+# نظام بسمة
 
-A clickable first draft of the BASMA study platform: the student's side (plan, daily achievement, statistics, leaderboard, «ادرس معنا» timer sessions, messages and notifications) and Basma's control panel.
+A study platform for Basma's students: plan, daily achievement, lessons, leaderboard, study sessions and messages, with a control panel for Basma.
 
-Everything here is sample data kept in the visitor's own browser. Not yet connected: SMS login codes, a real database, phone push notifications.
-Colours are tokens at the top of `style.css`; the client's brand goes there.
+- `config.js` empty: the app runs as a demo with sample data kept in the visitor's browser.
+- `config.js` filled with the Supabase project address and its **public** key: the app is real. Accounts and data live in the database.
+
+Never put the Supabase secret / service_role key in this repository.
+
+The database setup file (`setup.sql`) and the handover notes are kept outside this repository.

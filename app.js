@@ -10,19 +10,19 @@ const MARK = `<img class="mark" src="img/logo-dark.png" alt="بسمة" width="13
 
 /* ---- Basma's own door (the students come in through the store and Telegram: store.js) ---- */
 V.auth = () => `<main class="auth"><div class="auth-in narrow"><button class="icb flip back" data-a="authBack" aria-label="رجوع">${ico('back')}</button>${MARK}
-  <h1>لوحة بسمة</h1><p>الدخول للإدارة فقط.</p><form data-f="adminIn"><label>كلمة السر<input type="password" name="pw" placeholder="في النسخة التجريبية: أي شي" autocomplete="off"></label><button class="btn wide big">دخول</button></form></div></main>`;
+  <h1>لوحة بسمة</h1><p>الدخول للإدارة فقط.</p><form data-f="adminIn"><label>كلمة السر<input type="password" name="pw" ${LIVE ? 'required autocomplete="current-password"' : 'placeholder="في النسخة التجريبية: أي شي" autocomplete="off"'}></label><button class="btn wide big">دخول</button></form></div></main>`;
 ACT.demo = () => { if (!S.me || !S.me.demo) seedMe(); UI.liveSeen = false; S.role = 'student'; save(); go(pending || '#/home'); pending = null; render(); };
 ACT.authA = () => { UI.authOn = true; if (location.hash === '#/login') render(); else go('#/login'); };
 ACT.authBack = () => { UI.authOn = false; render(); };
-FORMS.adminIn = () => { S.role = 'admin'; UI.authOn = false; save(); go('#/a/dash'); render(); };
+FORMS.adminIn = (f, d) => { if (LIVE) { Live.busy(f, true); return Live.rpc('b_admin_login', { p_pw: d.pw }).then(r => Live.enter(r, 'admin')).then(() => Live.busy(f, false)); } S.role = 'admin'; UI.authOn = false; save(); go('#/a/dash'); render(); };
 const STORE = {};   // the store is not part of this build
-ACT.swap = () => { UI.authOn = false; if (S.role === 'admin') { if (!S.me) seedMe(); S.role = 'student'; save(); go('#/home'); } else { S.role = 'admin'; save(); go('#/a/dash'); } render(); };
+ACT.swap = () => { if (LIVE) return; UI.authOn = false; if (S.role === 'admin') { if (!S.me) seedMe(); S.role = 'student'; save(); go('#/home'); } else { S.role = 'admin'; save(); go('#/a/dash'); } render(); };
 
 /* ---- the frame round every screen ---- */
 function shell(body, cur) { const admin = S.role === 'admin', nav = admin ? NAV_A : NAV_S, un = admin ? S.threads.filter(t => t.replyUnread).length : unreadN() + myThreads().filter(t => t.unread).length;
   const link = ([h, n, i]) => `<a href="#/${h}" class="${cur === h ? 'on' : ''}"${cur === h ? ' aria-current="page"' : ''}>${ico(i)}<span>${n}</span>${(h === 'msgs' || h === 'a/send') && un ? `<i class="bdg n">${ar(un)}</i>` : ''}</a>`;
   const tabs = admin ? nav.slice(0, 5) : nav.slice(0, 5);
-  return `<div class="demo"><span>نسخة تجريبية ، بيانات للعرض</span><button data-a="swap">${ico('swap')}${admin ? 'شوفي المنصة كطالب' : 'افتح لوحة بسمة'}</button></div>
+  return `${LIVE ? '' : `<div class="demo"><span>نسخة تجريبية ، بيانات للعرض</span><button data-a="swap">${ico('swap')}${admin ? 'شوفي المنصة كطالب' : 'افتح لوحة بسمة'}</button></div>`}
     <div class="shell${admin ? ' adm' : ''}"><aside class="rail"><a class="brand" href="#/${nav[0][0]}">${MARK}<b>${admin ? 'الإدارة' : 'النظام'}</b></a><nav>${nav.map(link).join('')}</nav></aside>
       <div class="main"><header class="top"><a class="brand" href="#/${nav[0][0]}">${MARK}<b>${admin ? 'الإدارة' : 'النظام'}</b></a>
         <div class="top-r">${admin ? `<a class="icb" href="#/a/top" aria-label="المتصدرون">${ico('top')}</a><a class="icb" href="#/a/settings" aria-label="الإعدادات">${ico('gear')}</a>` : `<a class="icb" href="#/msgs" aria-label="الرسائل والإشعارات">${ico('bell')}${un ? `<i class="bdg n">${ar(un)}</i>` : ''}</a><a href="#/me" aria-label="حسابي">${avatar(S.me)}</a>`}</div></header>
@@ -30,13 +30,14 @@ function shell(body, cur) { const admin = S.role === 'admin', nav = admin ? NAV_
       <nav class="tabs" aria-label="التنقل">${tabs.map(link).join('')}</nav></div>`; }
 
 function render() { const h = (location.hash || '#/').slice(2), parts = h.split('/'), app = $('#app'); applyTheme();
+  if (LIVE && Live.tok() && !S.role) { app.innerHTML = `<main class="auth"><div class="auth-in narrow">${MARK}<p>لحظة…</p></div></main>`; return; }
   if (STORE[parts[0]]) { const y0 = scrollY, same0 = render.last === h; app.innerHTML = STORE[parts[0]](parts[1]); render.last = h; scrollTo(0, same0 ? y0 : 0); return; }
   if (!S.role) { if (parts[0] === 'login') { app.innerHTML = UI.authOn ? V.auth() : V.login(); return; } if (parts[0] === 's' && parts[1]) { pending = '#/s/' + parts[1]; return go('#/login'); } return go('#/login'); }
   if (parts[0] === 'login' || !parts[0]) return go(S.role === 'admin' ? '#/a/dash' : '#/home');
   let body, cur;
   if (S.role === 'admin') { const k = parts[0] === 'a' ? parts[1] : 'dash'; cur = 'a/' + ({ st: 'students', th: 'send', s: 'sessions' }[k] || k);
     body = k === 'students' ? V.astudents() : k === 'st' ? V.ast(parts[2]) : k === 'reports' ? V.areports() : k === 'send' ? V.asend() : k === 'th' ? V.thread(parts[2]) : k === 'sessions' ? V.asessions() : k === 's' ? V.room(parts[2]) : k === 'settings' ? V.asettings() : k === 'store' ? V.astore() : k === 'top' ? V.top() : (cur = 'a/dash', V.adash()); }
-  else if (S.me && S.me.suspended) { app.innerHTML = `<main class="auth"><div class="auth-in narrow">${MARK}<h1>حسابك موقوف</h1><p>تواصل مع بسمة لإعادة تفعيله.</p><button class="btn ghost wide" data-a="swap">افتح لوحة بسمة (للتجربة)</button></div></main>`; return; }
+  else if (S.me && S.me.suspended) { app.innerHTML = `<main class="auth"><div class="auth-in narrow">${MARK}<h1>حسابك موقوف</h1><p>تواصل مع بسمة لإعادة تفعيله.</p>${LIVE ? '<button class="btn ghost wide" data-a="logout">تسجيل الخروج</button>' : '<button class="btn ghost wide" data-a="swap">افتح لوحة بسمة (للتجربة)</button>'}</div></main>`; return; }
   else { const k = parts[0] || 'home'; cur = k === 's' ? 'study' : k; if (parts[0] === 'a') return go('#/home');
     body = k === 'plan' ? V.plan() : k === 'log' ? V.log() : k === 'top' ? V.top() : k === 'study' ? V.study() : k === 's' ? V.room(parts[1]) : k === 'msgs' ? (parts[1] ? V.thread(parts[1]) : V.msgs()) : k === 'me' ? V.me() : k === 'lessons' ? V.lessons() : (cur = 'home', V.home()); }
   const y = scrollY, same = render.last === h; app.innerHTML = shell(body, cur); render.last = h; scrollTo(0, same ? y : 0);
@@ -53,7 +54,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet
 addEventListener('hashchange', () => { closeSheet(); render(); });
 
 /* ---- the students' door: a name and the invite code Basma gives in her channel ---- */
-V.login = () => `<main class="auth"><div class="auth-in narrow"><img class="masc" src="img/mascot.jpg" alt="" width="300" height="416">${MARK}
+V.login = () => LIVE ? V.loginLive() : `<main class="auth"><div class="auth-in narrow"><img class="masc" src="img/mascot.jpg" alt="" width="300" height="416">${MARK}
   <h1>أهلًا فيك</h1><p>اكتب اسمك وكود الدعوة اللي وصلك من قناة بسمة.</p>
   <form data-f="codeIn"><label>اسمك<input name="name" required maxlength="24" autocomplete="nickname" placeholder="الاسم اللي يظهر لزملائك"></label><label>كود الدعوة<input name="code" required dir="ltr" autocapitalize="characters" autocomplete="off" placeholder="BASMA0000"></label><button class="btn wide big">دخول</button></form>
   <button class="btn wide ghost" data-a="demo">جرّب بحساب جاهز</button><button class="btn wide ghost" data-a="authA">دخول بسمة (الإدارة)</button></div></main>`;
@@ -61,10 +62,28 @@ FORMS.codeIn = (f, d) => { const name = d.name.trim(), code = d.code.trim().toUp
   if (!S.me || S.me.demo || S.me.name !== name) { S.me = { id: 'me', name, phone: '', color: SEED.AV[name.length % SEED.AV.length], goal: '', examDate: S.settings.exam, weekHours: 14, showTop: true, showHours: true, joined: TODAY(), perm: false }; S.tasks = []; S.logs = {}; S.lessons = []; S.notif = []; }
   S.role = 'student'; UI.liveSeen = false; save(); go(pending || '#/home'); pending = null; render(); };
 
+/* ---- the real door: a new student registers once with the invite code; after that, his mobile number and his own secret number ---- */
+V.loginLive = () => { const nw = UI.joinMode !== 'old';
+  return `<main class="auth"><div class="auth-in narrow"><img class="masc" src="img/mascot.jpg" alt="" width="300" height="416">${MARK}
+  <h1>${nw ? 'أهلًا فيك' : 'أهلًا برجعتك'}</h1><p>${nw ? 'سجّل مرة واحدة بكود الدعوة اللي وصلك من قناة بسمة.' : 'ادخل برقم جوالك ورقمك السري.'}</p>
+  <div class="seg big"><button class="${nw ? 'on' : ''}" data-a="joinMode" data-v="new">أول مرة</button><button class="${nw ? '' : 'on'}" data-a="joinMode" data-v="old">عندي حساب</button></div>
+  ${nw ? `<form data-f="joinIn"><label>اسمك<input name="name" required minlength="2" maxlength="24" autocomplete="nickname" placeholder="الاسم اللي يظهر لزملائك"></label>
+    <label>رقم جوالك<input name="phone" required dir="ltr" inputmode="tel" autocomplete="tel" pattern="05[0-9]{8}" maxlength="10" placeholder="05xxxxxxxx"></label>
+    <label>رقم سري تختاره (4 أرقام أو أكثر)<input name="pin" type="password" required dir="ltr" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="new-password" placeholder="••••"></label>
+    <label>كود الدعوة<input name="code" required dir="ltr" autocapitalize="characters" autocomplete="off" placeholder="BASMA0000"></label><button class="btn wide big">سجّلني</button></form>
+    <p class="muted">احفظ رقمك السري، تحتاجه لو غيّرت جوالك. رقم جوالك تشوفه بسمة فقط.</p>`
+  : `<form data-f="loginIn"><label>رقم جوالك<input name="phone" required dir="ltr" inputmode="tel" autocomplete="tel" maxlength="10" placeholder="05xxxxxxxx"></label>
+    <label>رقمك السري<input name="pin" type="password" required dir="ltr" inputmode="numeric" maxlength="8" autocomplete="current-password" placeholder="••••"></label><button class="btn wide big">دخول</button></form>
+    <p class="muted">نسيت رقمك السري؟ اطلب من بسمة رقم جديد.</p>`}
+  <button class="btn wide ghost" data-a="authA">دخول بسمة (الإدارة)</button></div></main>`; };
+ACT.joinMode = e => { UI.joinMode = e.dataset.v; render(); };
+FORMS.joinIn = (f, d) => { Live.busy(f, true); Live.rpc('b_join', { p_name: d.name, p_phone: d.phone, p_pin: d.pin, p_code: d.code }).then(r => Live.enter(r, 'student')).then(() => Live.busy(f, false)); };
+FORMS.loginIn = (f, d) => { Live.busy(f, true); Live.rpc('b_login', { p_phone: d.phone, p_pin: d.pin }).then(r => Live.enter(r, 'student')).then(() => Live.busy(f, false)); };
+
 /* ---- on the way in: a session is running right now ---- */
 function liveNotice() { if (UI.liveSeen || S.role !== 'student' || !$('#sheet').hidden) return; const live = S.sessions.map(s => ({ s, p: phase(s) })).find(x => x.p.st !== 'done' && x.p.st !== 'soon'); UI.liveSeen = true; if (!live) return;
   const n = crowd(live.s).length; sheet(`<div class="livenote"><div class="pulse big"></div><h2>فيه جلسة شغّالة الآن</h2><p class="lead">${ar(n)} طالب يذاكرون الآن في «${esc(live.s.title)}». ادخل وذاكر معهم.</p>
     <a class="btn wide big" href="#/s/${live.s.id}">ادخل الجلسة</a><button class="btn wide ghost" data-a="closeSheet">بعدين</button></div>`); }
 
-load(); save(); render();
+load(); saveLocal(); render(); if (LIVE) Live.start();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
