@@ -44,7 +44,7 @@ const Live = (() => {
       S.seen[t.id] = t.at; return t; });
     return fresh; }
   function notifyQuiet(type, text, go) { S.notif.unshift({ id: uid(), type, text, at: Date.now(), go }); S.notif = S.notif.slice(0, 60);
-    if (S.settings.push && 'Notification' in window && Notification.permission === 'granted') { try { new Notification('نظام بسمة', { body: text, icon: 'icon.svg' }); } catch (e) {} } }
+    if (S.settings.push && 'Notification' in window && Notification.permission === 'granted') { try { new Notification('نظام بسمة', { body: text, icon: 'img/icon-192.png' }); } catch (e) {} } }
 
   async function boot() { if (localStorage.getItem(DK) && S.me && S.role === 'student') await push();
     const r = await call('b_boot'); if (!r.ok) { if (r.error === 'AUTH') signOutLocal(); return false; }
